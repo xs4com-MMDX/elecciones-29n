@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Estadísticas de visitas · Observatorio 29N</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url(/fonts/inter.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:100 900;font-display:swap;src:url(/fonts/inter-tight.woff2) format("woff2")}
+:root{--b9:#0b1324;--b8:#111c33;--b5:#3b5bdb;--b4:#5c7cfa;--fg:#0f172a;--mu:#5b6478;--bg:#f5f7fb;--pa:#fff;--li:#e4e8f0;--sh:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06)}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e9f2;--mu:#98a2b8;--bg:#0a0f1c;--pa:#121a2c;--li:#222c42;--sh:0 1px 2px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.top{background:linear-gradient(180deg,var(--b9),var(--b8));color:#fff}
+.bar{max-width:1100px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;gap:10px;align-items:center;color:#fff;text-decoration:none;font:700 17px "Inter Tight","Inter",sans-serif}
+.bar button{font:inherit;font-size:13px;color:#d7defa;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;cursor:pointer}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 48px;display:flex;flex-direction:column;gap:20px}
+h1{font:700 28px/1.15 "Inter Tight","Inter",sans-serif;letter-spacing:-.02em;margin:0}
+h2{font:650 17px "Inter Tight","Inter",sans-serif;margin:0 0 12px}
+.mu{color:var(--mu);font-size:13px}
+.card{background:var(--pa);border:1px solid var(--li);border-radius:14px;padding:18px;box-shadow:var(--sh);min-width:0}
+.login{max-width:380px;margin:60px auto;display:flex;flex-direction:column;gap:12px}
+input,.btn{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--li);background:var(--pa);color:var(--fg)}
+.btn{background:var(--b9);color:#fff;border-color:var(--b9);cursor:pointer;font-weight:600}
+@media (prefers-color-scheme:dark){.btn{background:var(--b5);border-color:var(--b5)}}
+.err{color:#c62828;font-size:13px;min-height:1em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi b{display:block;font:700 30px "Inter Tight","Inter",sans-serif;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:160px;padding-top:8px}
+.bars div{flex:1;min-width:4px;background:linear-gradient(var(--b4),var(--b5));border-radius:4px 4px 0 0;position:relative}
+.bars div:hover{opacity:.8}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-top:6px}
+.rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rank li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px}
+.rank .tr{grid-column:1/-1;height:6px;border-radius:3px;background:var(--li);overflow:hidden}
+.rank .tr i{display:block;height:100%;background:var(--b5);border-radius:3px}
+.rank span:nth-child(2){font-variant-numeric:tabular-nums;color:var(--mu)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--li);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);font-weight:600;white-space:nowrap}
+.wrap{overflow-x:auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="top"><div class="bar">
+  <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="rgba(255,255,255,.08)"/><path d="M12 44a20 20 0 0 1 40 0" fill="none" stroke="#5c7cfa" stroke-width="6" stroke-linecap="round"/><path d="M21 44a11 11 0 0 1 22 0" fill="none" stroke="#f59f00" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="44" r="3.5" fill="#fff"/></svg>Observatorio 29N</a>
+  <button id="salir" type="button" hidden>Cerrar sesión</button>
+</div></div>
+
+<main>
+  <form class="card login" id="login">
+    <h1>Estadísticas</h1>
+    <p class="mu">Área privada. Introduce la contraseña para ver las visitas.</p>
+    <input id="pass" type="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" required>
+    <button class="btn" type="submit">Entrar</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+
+  <div id="panel" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+      <h1>Visitas</h1><span class="mu" id="gen"></span>
+    </div>
+    <p class="mu">Una visita = una sesión de navegador (se cuenta una vez aunque se recargue la página). Datos de los últimos 90 días. La ubicación es aproximada (la que asigna Netlify a la conexión) y puede corresponder a la ciudad del proveedor de internet.</p>
+    <div class="kpis">
+      <div class="card kpi"><span class="mu">Visitas (90 días)</span><b id="k-total">—</b></div>
+      <div class="card kpi"><span class="mu">Hoy</span><b id="k-hoy">—</b></div>
+      <div class="card kpi"><span class="mu">Países</span><b id="k-paises">—</b></div>
+      <div class="card kpi"><span class="mu">Ciudades</span><b id="k-ciudades">—</b></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>Visitas por día</h2><div class="bars" id="bars"></div><div class="axis"><span id="d0"></span><span id="d1"></span></div></div>
+    <div class="grid" style="margin-top:12px">
+      <div class="card"><h2>Países</h2><ul class="rank" id="r-paises"></ul></div>
+      <div class="card"><h2>Ciudades</h2><ul class="rank" id="r-ciudades"></ul></div>
+      <div class="card"><h2>Procedencia</h2><ul class="rank" id="r-procedencia"></ul></div>
+      <div class="card"><h2>Dispositivo</h2><ul class="rank" id="r-dispositivos"></ul></div>
+      <div class="card"><h2>Navegador</h2><ul class="rank" id="r-navegadores"></ul></div>
+      <div class="card"><h2>Sistema operativo</h2><ul class="rank" id="r-sistemas"></ul></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>Últimas visitas</h2>
+      <div class="wrap"><table><thead><tr><th>Fecha y hora</th><th>Ubicación</th><th>Dispositivo</th><th>Navegador</th><th>Procedencia</th><th>Idioma</th></tr></thead><tbody id="ult"></tbody></table></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let clave = '';
+try { clave = sessionStorage.getItem('stats29n') || ''; } catch (e) {}
+const fmt = new Intl.DateTimeFormat('es-ES', {dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Madrid'});
+const num = (n) => n.toLocaleString('es-ES');
+
+function rank(id, rows, max = 12) {
+  const ul = $(id); ul.replaceChildren();
+  const top = rows.slice(0, max), m = top[0]?.n || 1;
+  if (!top.length) { const li = document.createElement('li'); li.className = 'mu'; li.textContent = 'Sin datos todavía.'; ul.appendChild(li); return; }
+  for (const r of top) {
+    const li = document.createElement('li');
+    const a = document.createElement('span'); a.textContent = r.k;
+    const b = document.createElement('span'); b.textContent = num(r.n);
+    const t = document.createElement('div'); t.className = 'tr'; const i = document.createElement('i'); i.style.width = (100 * r.n / m) + '%'; t.appendChild(i);
+    li.append(a, b, t); ul.appendChild(li);
+  }
+}
+
+function pintar(d) {
+  $('login').hidden = true; $('panel').hidden = false; $('salir').hidden = false;
+  $('gen').textContent = 'Actualizado: ' + fmt.format(new Date(d.generado));
+  $('k-total').textContent = num(d.total); $('k-hoy').textContent = num(d.hoy);
+  $('k-paises').textContent = num(d.paises.length); $('k-ciudades').textContent = num(d.ciudades.length);
+  const bars = $('bars'); bars.replaceChildren();
+  const m = Math.max(1, ...d.dias.map(x => x.n));
+  for (const x of d.dias) { const b = document.createElement('div'); b.style.height = Math.max(2, 100 * x.n / m) + '%'; b.title = x.dia + ': ' + x.n + ' visitas'; bars.appendChild(b); }
+  $('d0').textContent = d.dias[0]?.dia || ''; $('d1').textContent = d.dias.at(-1)?.dia || '';
+  for (const k of ['paises', 'ciudades', 'procedencia', 'dispositivos', 'navegadores', 'sistemas']) rank('r-' + k, d[k]);
+  const tb = $('ult'); tb.replaceChildren();
+  for (const v of d.ultimas) {
+    const tr = document.createElement('tr');
+    for (const t of [fmt.format(new Date(v.t)), [v.ciudad, v.region, v.pais].filter(Boolean).join(', '), v.disp + ' · ' + v.so, v.nav, v.ref || 'Acceso directo', v.idioma || '—']) {
+      const td = document.createElement('td'); td.textContent = t; tr.appendChild(td);
+    }
+    tb.appendChild(tr);
+  }
+}
+
+async function cargar() {
+  $('err').textContent = '';
+  try {
+    const r = await fetch('/api/estadisticas', {method: 'POST', headers: {'x-password': clave}});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { $('err').textContent = d.error || 'No se han podido cargar las estadísticas.'; try { sessionStorage.removeItem('stats29n'); } catch (e) {} $('login').hidden = false; $('panel').hidden = true; return; }
+    try { sessionStorage.setItem('stats29n', clave); } catch (e) {}
+    pintar(d);
+  } catch (e) { $('err').textContent = 'Error de conexión.'; }
+}
+
+$('login').addEventListener('submit', (e) => { e.preventDefault(); clave = $('pass').value; cargar(); });
+$('salir').addEventListener('click', () => { try { sessionStorage.removeItem('stats29n'); } catch (e) {} location.reload(); });
+if (clave) cargar();
+</script>
+</body>
+</html>

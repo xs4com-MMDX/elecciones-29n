@@ -1,0 +1,10 @@
+{
+  "name": "elecciones-29n",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Observatorio 29N: encuestas, programas y Senado de las elecciones generales del 29 de noviembre de 2026",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}
