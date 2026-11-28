@@ -250,6 +250,16 @@ a{color:#1f6fb8}
 .res-pulist li { display:grid; grid-template-columns:12px 1fr auto; gap:6px; align-items:center; }
 .res-puv { font-variant-numeric:tabular-nums; color:var(--color-fg-muted); }
 .res-pusrc { font-size:var(--cds-font-size-caption); margin-top:4px; }
+.pc-card0 { padding:var(--cds-pad-md); }
+.pc-total { margin:0 0 12px; font-weight:var(--cds-font-weight-medium); font-size:var(--cds-font-size-body); }
+.pc-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:var(--cds-gap-md); }
+.pc-card { border:1px solid var(--color-border-line); border-radius:14px; padding:12px; }
+.pc-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px; }
+.pc-n { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+.pc-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; font-size:var(--cds-font-size-body); }
+.pc-list li { display:grid; grid-template-columns:minmax(0,1fr) 70px 26px; gap:8px; align-items:center; }
+.pc-bar { display:block; height:6px; border-radius:3px; background:#a9b900; justify-self:start; }
+.pc-v { text-align:right; font-variant-numeric:tabular-nums; font-weight:var(--cds-font-weight-medium); }
 .enc-candlist { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
 .enc-candlist li { display:flex; flex-direction:column; gap:2px; padding:4px 6px; border-radius:6px; }
 .enc-candlist li.enc-hit { background:rgba(230,194,41,.18); }
@@ -888,6 +898,10 @@ window.dash=(function(){
         <div class="enc-card enc-step"><h3>Y el Senado, distinto</h3><p>El Senado no usa D'Hondt: se vota a personas y salen los 4 candidatos más votados de cada provincia (menos en islas, Ceuta y Melilla). Se explica en la pestaña Senado.</p></div>
       </div>
     </section>
+    <section class="enc-section" id="dip-prov">
+      <div><h2>Cuántos diputados elige cada provincia</h2><p class="enc-muted">Reparto del Real Decreto de convocatoria del 29N, agrupado por comunidad. Madrid gana uno (38) y Cádiz pierde uno (8) respecto a 2023.</p></div>
+      <div class="enc-card pc-card0" data-draw="esc-prov" data-source="escanos_provincia"></div>
+    </section>
     <section class="enc-section" id="simulador">
       <div><h2>Simulador: juega con los votos</h2><p class="enc-muted">Mueve las barras o escribe los votos y mira cómo cambia el reparto al instante. Puedes cambiar los nombres, añadir partidos y elegir una provincia para usar sus escaños.</p></div>
       <div class="enc-card sim-card" data-draw="sim-ctrl" data-source="escanos_provincia res_congreso res_participacion"></div>
@@ -917,6 +931,10 @@ window.dash=(function(){
       <div class="enc-card"><div class="enc-tile-label">Con la marca Senado de Progreso</div><div class="enc-tile-num" data-draw="s-prog" data-source="senado_resumen" data-field="circunscripciones" data-where="clave=Senado de Progreso">—</div><div class="enc-muted">circunscripciones; en Euskadi, Baleares, La Rioja y Pontevedra van coaliciones parecidas con otro nombre</div></div>
     </section>
 
+    <section class="enc-section" id="sen-prov">
+      <div><h2>Cuántos senadores elige cada circunscripción</h2><p class="enc-muted">Senadores elegidos en las urnas el 29N: 4 por provincia peninsular; 3 en Mallorca, Gran Canaria y Tenerife; 2 en Ceuta y Melilla; 1 en cada una de las demás islas. Formentera elige el suyo por primera vez. Además, los parlamentos autonómicos designan otros senadores después de las elecciones.</p></div>
+      <div class="enc-card pc-card0" data-draw="sen-prov" data-source="senado"></div>
+    </section>
     <section class="enc-section" id="senado-pactos">
       <h2>Los dos grandes pactos</h2>
       <div class="enc-grid2">
@@ -2625,6 +2643,30 @@ dash.draw('sim-out', (el) => {
   el.appendChild(ENC.simTabla(r, n));
   if (n > 12) el.appendChild(sMk('p', 'enc-muted', 'Se muestran las 12 primeras divisiones; el cálculo usa todas.'));
 });
+
+// Diputados y senadores que elige cada circunscripción, agrupados por comunidad
+ENC.porCCAA = (el, rows, campoNombre, unidad, src, total) => {
+  el.replaceChildren();
+  if (!rows.length) { el.textContent = '—'; return; }
+  const sum = rows.reduce((a, r) => a + (r.escanos || 0), 0); const mx = Math.max(...rows.map(r => r.escanos || 0), 1);
+  el.appendChild(sMk('p', 'pc-total', sum + ' ' + unidad + ' en ' + rows.length + ' circunscripciones' + (total && sum !== total ? ' (de ' + total + ')' : '')));
+  const ccaa = [...new Set(rows.map(r => r.ccaa))].map(c => ({ c, rs: rows.filter(r => r.ccaa === c) })).map(o => ({ ...o, n: o.rs.reduce((a, r) => a + r.escanos, 0) })).sort((a, b) => b.n - a.n || a.c.localeCompare(b.c));
+  const grid = sMk('div', 'pc-grid');
+  for (const o of ccaa) {
+    const card = sMk('div', 'pc-card'); const top = sMk('div', 'pc-top'); top.append(sMk('b', null, o.c), sMk('span', 'pc-n', String(o.n))); card.appendChild(top);
+    const ul = sMk('ul', 'pc-list');
+    for (const r of o.rs.slice().sort((a, b) => b.escanos - a.escanos || a[campoNombre].localeCompare(b[campoNombre]))) {
+      const li = sMk('li'); const nm = sMk('span', null, r[campoNombre]); const v = sMk('span', 'pc-v', String(r.escanos));
+      v.setAttribute('data-source', src); v.setAttribute('data-field', 'escanos'); v.setAttribute('data-where', campoNombre + '=' + ENC.enc(r[campoNombre]));
+      const bar = sMk('i', 'pc-bar'); bar.style.width = Math.max(4, Math.round(100 * r.escanos / mx)) + '%';
+      li.append(nm, bar, v); ul.appendChild(li);
+    }
+    card.appendChild(ul); grid.appendChild(card);
+  }
+  el.appendChild(grid);
+};
+dash.draw('esc-prov', (el) => ENC.porCCAA(el, (dash.data('escanos_provincia').data || []), 'provincia', 'diputados', 'escanos_provincia', 350));
+dash.draw('sen-prov', (el) => ENC.porCCAA(el, (dash.data('senado').data || []), 'circ', 'senadores elegidos en las urnas', 'senado', 209));
 
 </script>
 
