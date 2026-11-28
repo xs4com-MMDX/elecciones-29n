@@ -260,6 +260,22 @@ a{color:#1f6fb8}
 .pc-list li { display:grid; grid-template-columns:minmax(0,1fr) 70px 26px; gap:8px; align-items:center; }
 .pc-bar { display:block; height:6px; border-radius:3px; background:#a9b900; justify-self:start; }
 .pc-v { text-align:right; font-variant-numeric:tabular-nums; font-weight:var(--cds-font-weight-medium); }
+.side-menu { position:fixed; z-index:900; top:0; bottom:0; left:0; width:min(280px,84vw); background:var(--color-panel, #fff); box-shadow:0 0 40px rgba(0,0,0,.2); padding:16px 14px; overflow:auto; transform:translateX(-105%); transition:transform .25s ease; font-size:var(--cds-font-size-body); }
+.side-menu.side-open { transform:none; }
+.side-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.side-close { width:30px; height:30px; border-radius:50%; border:0; background:color-mix(in srgb, var(--color-fg) 8%, transparent); color:var(--color-fg); font-size:18px; cursor:pointer; }
+.side-tabs, .side-secs { list-style:none; margin:0; padding:0; }
+.side-tabs > li { margin:2px 0; }
+.side-tab { width:100%; text-align:left; font:inherit; color:var(--color-fg-muted); background:transparent; border:0; border-radius:10px; padding:7px 10px; cursor:pointer; }
+.side-tab:hover { background:color-mix(in srgb, var(--color-fg) 5%, transparent); color:var(--color-fg); }
+.side-on > .side-tab { color:var(--color-fg); font-weight:var(--cds-font-weight-medium); background:color-mix(in srgb, var(--color-fg) 6%, transparent); }
+.side-secs { margin:4px 0 8px 12px; border-left:2px solid var(--color-border-line); }
+.side-sec { display:block; padding:5px 10px; color:var(--color-fg-muted); text-decoration:none; font-size:var(--cds-font-size-caption); line-height:1.35; margin-left:-2px; border-left:2px solid transparent; }
+.side-sec:hover { color:var(--color-fg); }
+.side-sec.side-cur { color:var(--color-fg); border-left-color:#a9b900; font-weight:var(--cds-font-weight-medium); }
+.side-toggle { position:fixed; left:14px; bottom:14px; z-index:899; }
+.side-btn { font:inherit; font-size:14px; font-weight:600; padding:10px 16px; border-radius:999px; border:0; background:#1d1d1f; color:#fff; box-shadow:0 6px 20px rgba(0,0,0,.25); cursor:pointer; }
+.enc-section, .enc details { scroll-margin-top:120px; }
 .enc-candlist { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
 .enc-candlist li { display:flex; flex-direction:column; gap:2px; padding:4px 6px; border-radius:6px; }
 .enc-candlist li.enc-hit { background:rgba(230,194,41,.18); }
@@ -417,6 +433,20 @@ a:hover{text-decoration:underline;text-underline-offset:3px}
 .site-pill{overflow:hidden;text-overflow:ellipsis;max-width:46vw}
 @media (max-width:420px){.site-brand b{font-size:15px}.site-pill{max-width:52vw}}
 
+/* Menú lateral fijo en pantallas anchas */
+@media (min-width:1240px){
+  #dash-root{max-width:1340px}
+  .enc{display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:28px;row-gap:28px;align-items:start}
+  .enc > *{grid-column:2}
+  .enc > .side-menu{grid-column:1;grid-row:1 / span 2;position:sticky;top:76px;transform:none;box-shadow:none;background:transparent;width:auto;max-height:calc(100vh - 96px);padding:14px 0 0;z-index:1;border-right:1px solid var(--color-border-line);padding-right:10px}
+  .side-close{display:none}
+  .side-toggle{display:none}
+  .enc-tabs{margin:0;padding:10px 0}
+}
+.side-btn{background:var(--ink)}
+@media (prefers-color-scheme:dark){.side-btn{background:var(--lime);color:#1d1d1f}}
+.side-sec.side-cur{border-left-color:var(--lime-600)}
+
 </style>
 <script>
 // https://d3js.org v7.9.2 Copyright 2010-2026 Mike Bostock
@@ -486,6 +516,8 @@ window.dash=(function(){
 
 
 <div class="enc" data-read lang="es">
+  <nav class="side-menu" data-draw="side-menu" aria-label="Índice de la página"></nav>
+  <div class="side-toggle" data-draw="side-toggle"></div>
   <nav class="enc-tabs" role="tablist" aria-label="Secciones">
     <button type="button" class="enc-tabbtn enc-tabbtn-on" role="tab" aria-selected="true" aria-controls="tab-resultados">Resultados</button>
     <button type="button" class="enc-tabbtn" role="tab" aria-selected="false" aria-controls="tab-encuestas">Encuestas</button>
@@ -876,6 +908,10 @@ window.dash=(function(){
       <h2 class="enc-h1">Cómo se reparten los escaños: la ley D'Hondt</h2>
       <p class="enc-lead">En el Congreso no gana escaños quien tiene más votos en toda España, sino quien los consigue en cada provincia. Cada provincia reparte sus diputados con el método D'Hondt. Aquí se explica paso a paso y puedes probarlo tú.</p>
     </header>
+    <section class="enc-section" id="dip-prov">
+      <div><h2>Cuántos diputados elige cada provincia</h2><p class="enc-muted">Reparto del Real Decreto de convocatoria del 29N, agrupado por comunidad. Madrid gana uno (38) y Cádiz pierde uno (8) respecto a 2023.</p></div>
+      <div class="enc-card pc-card0" data-draw="esc-prov" data-source="escanos_provincia"></div>
+    </section>
     <section class="enc-section">
       <h2>El sistema en cuatro pasos</h2>
       <div class="enc-steps">
@@ -898,10 +934,6 @@ window.dash=(function(){
         <div class="enc-card enc-step"><h3>Y el Senado, distinto</h3><p>El Senado no usa D'Hondt: se vota a personas y salen los 4 candidatos más votados de cada provincia (menos en islas, Ceuta y Melilla). Se explica en la pestaña Senado.</p></div>
       </div>
     </section>
-    <section class="enc-section" id="dip-prov">
-      <div><h2>Cuántos diputados elige cada provincia</h2><p class="enc-muted">Reparto del Real Decreto de convocatoria del 29N, agrupado por comunidad. Madrid gana uno (38) y Cádiz pierde uno (8) respecto a 2023.</p></div>
-      <div class="enc-card pc-card0" data-draw="esc-prov" data-source="escanos_provincia"></div>
-    </section>
     <section class="enc-section" id="simulador">
       <div><h2>Simulador: juega con los votos</h2><p class="enc-muted">Mueve las barras o escribe los votos y mira cómo cambia el reparto al instante. Puedes cambiar los nombres, añadir partidos y elegir una provincia para usar sus escaños.</p></div>
       <div class="enc-card sim-card" data-draw="sim-ctrl" data-source="escanos_provincia res_congreso res_participacion"></div>
@@ -914,6 +946,10 @@ window.dash=(function(){
       <h2 class="enc-h1">Senado: cómo se vota y quién se presenta</h2>
       <p class="enc-lead">El 29N se eligen directamente <b data-draw="s-total" data-source="senado_resumen" data-field="senadores" data-where="clave=Total">—</b> senadores en <b data-draw="s-circ" data-source="senado_resumen" data-field="circunscripciones" data-where="clave=Total">—</b> circunscripciones. Hay <b data-draw="s-ncand" data-source="senado_resumen" data-field="candidaturas" data-where="clave=Total">—</b> candidaturas proclamadas, y aquí están todos sus candidatos. Además, cada parlamento autonómico designa otros senadores después de las elecciones.</p>
     </header>
+    <section class="enc-section" id="sen-prov">
+      <div><h2>Cuántos senadores elige cada circunscripción</h2><p class="enc-muted">Senadores elegidos en las urnas el 29N: 4 por provincia peninsular; 3 en Mallorca, Gran Canaria y Tenerife; 2 en Ceuta y Melilla; 1 en cada una de las demás islas. Formentera elige el suyo por primera vez. Además, los parlamentos autonómicos designan otros senadores después de las elecciones.</p></div>
+      <div class="enc-card pc-card0" data-draw="sen-prov" data-source="senado"></div>
+    </section>
 
     <section class="enc-section" id="senado-como">
       <h2>Cómo funciona, en tres pasos</h2>
@@ -931,10 +967,6 @@ window.dash=(function(){
       <div class="enc-card"><div class="enc-tile-label">Con la marca Senado de Progreso</div><div class="enc-tile-num" data-draw="s-prog" data-source="senado_resumen" data-field="circunscripciones" data-where="clave=Senado de Progreso">—</div><div class="enc-muted">circunscripciones; en Euskadi, Baleares, La Rioja y Pontevedra van coaliciones parecidas con otro nombre</div></div>
     </section>
 
-    <section class="enc-section" id="sen-prov">
-      <div><h2>Cuántos senadores elige cada circunscripción</h2><p class="enc-muted">Senadores elegidos en las urnas el 29N: 4 por provincia peninsular; 3 en Mallorca, Gran Canaria y Tenerife; 2 en Ceuta y Melilla; 1 en cada una de las demás islas. Formentera elige el suyo por primera vez. Además, los parlamentos autonómicos designan otros senadores después de las elecciones.</p></div>
-      <div class="enc-card pc-card0" data-draw="sen-prov" data-source="senado"></div>
-    </section>
     <section class="enc-section" id="senado-pactos">
       <h2>Los dos grandes pactos</h2>
       <div class="enc-grid2">
@@ -2667,6 +2699,57 @@ ENC.porCCAA = (el, rows, campoNombre, unidad, src, total) => {
 };
 dash.draw('esc-prov', (el) => ENC.porCCAA(el, (dash.data('escanos_provincia').data || []), 'provincia', 'diputados', 'escanos_provincia', 350));
 dash.draw('sen-prov', (el) => ENC.porCCAA(el, (dash.data('senado').data || []), 'circ', 'senadores elegidos en las urnas', 'senado', 209));
+
+</script>
+<script>
+// Menú lateral contextual: pestañas y, dentro de la activa, sus secciones
+window.ENC = window.ENC || {};
+ENC.menuAbierto = false;
+dash.draw('side-menu', (el) => {
+  el.replaceChildren();
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const head = mk('div', 'side-head'); head.appendChild(mk('b', null, 'Índice'));
+  const x = mk('button', 'side-close', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Cerrar índice');
+  x.onclick = () => { ENC.menuAbierto = false; el.classList.remove('side-open'); };
+  head.appendChild(x); el.appendChild(head);
+  el.classList.toggle('side-open', ENC.menuAbierto);
+  const ul = mk('ul', 'side-tabs');
+  const activa = (document.querySelector('.enc-tab:not([hidden])') || {}).id;
+  for (const b of document.querySelectorAll('.enc-tabbtn')) {
+    const id = b.getAttribute('aria-controls'); const li = mk('li', id === activa ? 'side-on' : null);
+    const a = mk('button', 'side-tab', b.textContent); a.type = 'button';
+    a.onclick = () => { ENC.menuAbierto = false; ENC.showTab(id.replace('tab-', '')); try { const bt = document.querySelector('.enc-tabbtn-on'); if (bt) bt.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} };
+    li.appendChild(a);
+    if (id === activa) {
+      const sub = mk('ul', 'side-secs');
+      const tab = document.getElementById(id);
+      let i = 0;
+      for (const sec of tab.querySelectorAll(':scope > section, :scope > .enc-section, :scope > details')) {
+        const h = sec.querySelector('h2') || sec.querySelector('summary'); if (!h) continue;
+        if (!sec.id) sec.id = id + '-s' + (++i);
+        const s = mk('li'); const lk = mk('a', 'side-sec', h.textContent.trim()); lk.href = '#' + sec.id;
+        lk.setAttribute('data-sec', sec.id);
+        lk.onclick = (ev) => { ev.preventDefault(); if (sec.tagName === 'DETAILS') sec.open = true; sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); ENC.menuAbierto = false; el.classList.remove('side-open'); };
+        s.appendChild(lk); sub.appendChild(s);
+      }
+      if (sub.children.length) li.appendChild(sub);
+    }
+    ul.appendChild(li);
+  }
+  el.appendChild(ul);
+});
+dash.draw('side-toggle', (el) => {
+  el.replaceChildren();
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'side-btn'; b.textContent = '☰ Índice'; b.setAttribute('aria-label', 'Abrir el índice');
+  b.onclick = () => { ENC.menuAbierto = !ENC.menuAbierto; for (const n of document.querySelectorAll('.side-menu')) n.classList.toggle('side-open', ENC.menuAbierto); };
+  el.appendChild(b);
+});
+window.addEventListener('enc-tab', () => setTimeout(() => dash.draw('side-menu'), 0));
+// Marca la sección visible mientras se hace scroll
+(() => { let t; window.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => {
+  let cur = null; for (const a of document.querySelectorAll('.side-sec')) { const s = document.getElementById(a.getAttribute('data-sec')); if (s && s.getBoundingClientRect().top < 180) cur = a; }
+  for (const a of document.querySelectorAll('.side-sec')) a.classList.toggle('side-cur', a === cur);
+}, 60); }, { passive: true }); })();
 
 </script>
 
