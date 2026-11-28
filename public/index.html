@@ -2198,7 +2198,7 @@ dash.draw('res-kpis', (el) => {
     ['Participación', tot.participacion != null ? ENC.fmtP(tot.participacion, 2) : '—', tot.votantes ? ENC.fmtN(tot.votantes) + ' votantes' : 'pendiente', ['res_participacion', 'participacion', 'cod=00']],
     ['Partido más votado', top ? ENC.rAlias(top.partido) : '—', top ? ENC.fmtP(top.pct) + ' · ' + top.escanos + ' escaños' : 'pendiente', null],
     ['PP + Vox (+UPN)', nac.length ? String(sum(der)) : '—', nac.length ? (sum(der) >= 176 ? 'suman mayoría absoluta' : 'les faltan ' + (176 - sum(der)) + ' para 176') : 'escaños · mayoría en 176', null],
-    ['Senadores electos', sen.length ? String(sen.length) : '—', sen.length ? 'de 208 por elección directa' : 'pendiente', null]
+    ['Senadores electos', sen.length ? String(sen.length) : '—', sen.length ? 'de 209 por elección directa' : 'pendiente', null]
   ];
   for (const [l, n, m, src] of tiles) { const c = rMk('div', 'enc-card'); c.append(rMk('div', 'enc-tile-label', l), rMk('div', 'enc-tile-num', n, src), rMk('div', 'enc-muted', m)); el.appendChild(c); }
 });
