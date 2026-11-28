@@ -217,6 +217,31 @@ a{color:#1f6fb8}
 .res-seats-sm { height:22px; margin-bottom:6px; }
 .res-circ { margin:8px 0 2px; font-weight:var(--cds-font-weight-medium); font-size:var(--cds-font-size-body); }
 .res-simbtn { margin-top:10px; }
+.res-switch { display:flex; align-items:center; gap:8px; font-size:var(--cds-font-size-body); margin:10px 0 8px; cursor:pointer; }
+.res-switch input { width:18px; height:18px; accent-color:#a9b900; }
+.res-dcount { font-weight:var(--cds-font-weight-medium); margin:12px 0 6px; font-size:var(--cds-font-size-body); }
+.res-dlist { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; max-height:420px; overflow:auto; }
+.res-ditem { width:100%; text-align:left; font:inherit; color:inherit; background:transparent; border:1px solid var(--color-border-line); border-radius:12px; padding:8px 10px; cursor:pointer; display:flex; flex-direction:column; gap:3px; }
+.res-ditem:hover { background:color-mix(in srgb, var(--color-fg) 4%, transparent); }
+.res-dtop { display:flex; justify-content:space-between; gap:8px; }
+.res-dfalta { font-variant-numeric:tabular-nums; font-weight:var(--cds-font-weight-medium); color:#8a5a00; }
+@media (prefers-color-scheme: dark) { .res-dfalta { color:#f0c463; } }
+.res-dsub { display:flex; align-items:center; gap:5px; font-size:var(--cds-font-size-caption); flex-wrap:wrap; }
+.res-prov-fade { opacity:.25; }
+.res-prov-disp { stroke:#1d1d1f; stroke-width:2.4; }
+@media (prefers-color-scheme: dark) { .res-prov-disp { stroke:#fff; } }
+.res-modal { position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:16px; }
+.res-modal[hidden] { display:none; }
+.res-mback { position:absolute; inset:0; background:rgba(0,0,0,.38); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); animation:resfade .2s ease; }
+.res-mbox { position:relative; background:var(--color-panel, #fff); color:var(--color-fg); border-radius:20px; width:min(560px,100%); max-height:min(86vh,900px); overflow:auto; padding:22px 22px 18px; box-shadow:0 24px 70px rgba(0,0,0,.28); animation:respop .22s cubic-bezier(.2,.8,.2,1); outline:none; }
+.res-mclose { position:sticky; top:0; float:right; width:32px; height:32px; border-radius:50%; border:0; background:color-mix(in srgb, var(--color-fg) 8%, transparent); color:var(--color-fg); font-size:20px; line-height:1; cursor:pointer; }
+.res-mtitle { margin:0 0 2px; font-size:24px; letter-spacing:-.02em; }
+.res-dbox { margin:8px 0; padding:10px 12px; border-radius:12px; background:color-mix(in srgb, var(--color-fg) 5%, transparent); font-size:var(--cds-font-size-body); line-height:1.45; }
+.res-dbox-hot { background:rgba(214,150,20,.14); border-left:3px solid #d9a12a; }
+.res-mtable .res-con th { font-weight:var(--cds-font-weight-medium); }
+@keyframes resfade { from { opacity:0; } to { opacity:1; } }
+@keyframes respop { from { opacity:0; transform:translateY(12px) scale(.98); } to { opacity:1; transform:none; } }
+@media (max-width:600px) { .res-modal { align-items:flex-end; padding:0; } .res-mbox { width:100%; border-radius:20px 20px 0 0; max-height:88vh; } }
 .enc-candlist { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
 .enc-candlist li { display:flex; flex-direction:column; gap:2px; padding:4px 6px; border-radius:6px; }
 .enc-candlist li.enc-hit { background:rgba(230,194,41,.18); }
@@ -427,34 +452,16 @@ window.dash=(function(){
   </div>
 </section>
 <section class="site-about" id="sobre">
-  <h2>Qué encontrarás aquí.</h2>
-  <p>Siete secciones para entender las elecciones de principio a fin: lo que se esperaba, lo que proponía cada partido y lo que votó cada provincia.</p>
+  <h2>Qué ofrece esta web.</h2>
+  <p>Una guía gratuita e independiente de las elecciones generales del 29 de noviembre. Siete secciones, todas con sus fuentes enlazadas:</p>
   <div class="about-grid">
-    <button class="about-card" type="button" data-tab="encuestas"><span class="ic">📈</span><h3>Encuestas</h3><p>Todas las encuestas publicadas hasta la veda, por empresa y día; la media, el sesgo de cada encuestadora y el hemiciclo estimado con los bloques de derecha e izquierda.</p><span class="go">Ver encuestas ›</span></button>
-    <button class="about-card" type="button" data-tab="programas"><span class="ic">📄</span><h3>Programas electorales</h3><p>Las propuestas de 12 candidaturas, incluidos PNV, Bildu, ERC, Junts, BNG y CC, comparadas tema a tema o partido a partido.</p><span class="go">Comparar programas ›</span></button>
-    <button class="about-card" type="button" data-tab="senado"><span class="ic">🏛️</span><h3>Senado</h3><p>Cómo se vota la papeleta sepia, los pactos entre partidos y todos los candidatos de cada provincia, con buscador.</p><span class="go">Ver candidatos ›</span></button>
-    <button class="about-card" type="button" data-tab="partidos"><span class="ic">🤝</span><h3>Partidos y coaliciones</h3><p>Quién forma EH Bildu, el Frente Amplio y las demás coaliciones: origen de cada partido, evolución y organización.</p><span class="go">Ver coaliciones ›</span></button>
-    <button class="about-card" type="button" data-tab="derechos"><span class="nuevo">Nuevo</span><span class="ic">⚖️</span><h3>Derechos humanos</h3><p>El informe de Amnistía Internacional sobre los programas: 266 medidas en 6 temas, clasificadas como positivas, divergencias o retrocesos.</p><span class="go">Ver el informe ›</span></button>
-    <button class="about-card" type="button" data-tab="resultados"><span class="nuevo">Nuevo</span><span class="ic">🗺️</span><h3>Resultados</h3><p>Congreso y Senado con el escrutinio oficial, un mapa interactivo con todos los votos de cada provincia y el ranking de qué encuestadora acertó más.</p><span class="go">Ver resultados ›</span></button>
-    <button class="about-card" type="button" data-tab="reparto"><span class="nuevo">Nuevo</span><span class="ic">🧮</span><h3>Cómo se reparten los escaños</h3><p>La ley D'Hondt explicada con un ejemplo y un simulador: mueve los votos de cada partido y mira cómo cambian los escaños.</p><span class="go">Abrir el simulador ›</span></button>
-  </div>
-  <div class="novedades">
-    <h3>Novedades</h3>
-    <h4>28 de noviembre</h4>
-    <ul>
-      <li><b>Nuevo diseño</b> más limpio y legible, con el verde lima como color principal.</li>
-      <li><b>Cómo se reparten los escaños:</b> la ley D'Hondt paso a paso, con un simulador que usa los escaños reales de cada provincia y, tras el escrutinio, sus votos reales.</li>
-      <li><b>Resultados:</b> mapa interactivo de las 52 provincias. Al tocar una provincia se ven los votos, porcentajes y escaños del Congreso y cómo queda su Senado. Se actualizará durante la noche electoral.</li>
-      <li><b>Acierto de las encuestas:</b> se comparará la última encuesta de cada empresa con el resultado real.</li>
-      <li><b>Derechos humanos:</b> resumen completo del informe de Amnistía Internacional sobre los programas de PSOE, PP, Frente Amplio, Vox y Podemos.</li>
-      <li><b>Partidos y coaliciones:</b> quién forma cada candidatura conjunta y de dónde viene cada partido.</li>
-    </ul>
-    <h4>Desde el lanzamiento</h4>
-    <ul>
-      <li>Encuestas por empresa y día, con media, sesgo de cada encuestadora y hemiciclo estimado.</li>
-      <li>Programas de 12 candidaturas comparados por tema, con ficha de cada partido.</li>
-      <li>Senado: cómo se vota y todos los candidatos proclamados por provincia.</li>
-    </ul>
+    <button class="about-card" type="button" data-tab="resultados"><span class="ic">🗺️</span><h3>Resultados</h3><p>El escrutinio oficial del Congreso y el Senado. Mapa interactivo: toca una provincia y verás todos los partidos, votos, porcentajes y escaños, y por cuántos votos se decidió el último escaño.</p><span class="go">Ver resultados ›</span></button>
+    <button class="about-card" type="button" data-tab="reparto"><span class="ic">🧮</span><h3>Simulador de escaños</h3><p>Cómo funciona la ley D'Hondt, con un ejemplo y un simulador: cambia los votos de cada partido en cualquier provincia y mira cómo cambia el reparto.</p><span class="go">Abrir el simulador ›</span></button>
+    <button class="about-card" type="button" data-tab="encuestas"><span class="ic">📈</span><h3>Encuestas</h3><p>Las 94 encuestas publicadas antes de la veda, por empresa y día, con la media, el sesgo de cada encuestadora, el hemiciclo estimado y qué empresa acertó más.</p><span class="go">Ver encuestas ›</span></button>
+    <button class="about-card" type="button" data-tab="programas"><span class="ic">📄</span><h3>Programas</h3><p>Qué propone cada partido, de PP y PSOE a PNV, Bildu, ERC, Junts, BNG o CC: 12 programas comparados tema a tema o partido a partido.</p><span class="go">Comparar programas ›</span></button>
+    <button class="about-card" type="button" data-tab="derechos"><span class="ic">⚖️</span><h3>Derechos humanos</h3><p>El análisis de Amnistía Internacional sobre los programas: 266 medidas en 6 temas, marcadas como positivas, insuficientes o retrocesos.</p><span class="go">Ver el informe ›</span></button>
+    <button class="about-card" type="button" data-tab="senado"><span class="ic">🏛️</span><h3>Senado</h3><p>Cómo se vota la papeleta sepia, los pactos entre partidos y todos los candidatos de tu provincia, con buscador.</p><span class="go">Ver candidatos ›</span></button>
+    <button class="about-card" type="button" data-tab="partidos"><span class="ic">🤝</span><h3>Partidos y coaliciones</h3><p>Quién forma EH Bildu, el Frente Amplio y las demás candidaturas conjuntas, de dónde viene cada partido y cómo se organiza.</p><span class="go">Ver coaliciones ›</span></button>
   </div>
 </section>
 <div id="dash-root">
@@ -816,13 +823,14 @@ window.dash=(function(){
       </div>
     </section>
     <section class="enc-section" id="res-mapa-sec">
-      <div><h2>Mapa por provincias</h2><p class="enc-muted">Elige si colorear con el Congreso o el Senado. Toca una provincia para ver cómo ha votado: partidos, votos, porcentajes y escaños del Congreso, y cómo queda su Senado.</p></div>
+      <div><h2>Mapa por provincias</h2><p class="enc-muted">Toca una provincia y se abre una ficha con todos los partidos de más a menos votados, sus porcentajes y escaños, cuántos votos decidieron el último escaño y cómo queda su Senado. A la derecha, los escaños que se decidieron por pocos votos.</p></div>
       <div class="res-ctrl" data-draw="res-controles" data-source="res_nacional"></div>
       <div class="res-mapgrid">
         <div class="enc-card res-mapcard" data-draw="res-mapa" data-source="provincias_geo res_congreso res_senado"></div>
-        <div class="enc-card res-detcard" data-draw="res-detalle" data-source="provincias_geo res_congreso res_senado res_participacion escanos_provincia"></div>
+        <div class="enc-card res-detcard" data-draw="res-disputa" data-source="res_congreso res_participacion escanos_provincia"></div>
       </div>
     </section>
+    <div class="res-modal" data-draw="res-modal" data-source="provincias_geo res_congreso res_senado res_participacion escanos_provincia" hidden></div>
     <section class="enc-section">
       <div><h2>¿Qué encuestadora se acercó más?</h2><p class="enc-muted">Última encuesta publicada por cada empresa frente al resultado. El error es la media de lo que se desvió (en puntos) en PP, PSOE, Vox y Frente Amplio; cuanto más corta la barra, mejor.</p></div>
       <div class="enc-card res-rkcard" data-draw="res-ranking" data-source="res_comparativa"></div>
@@ -2266,59 +2274,117 @@ dash.draw('res-mapa', (el) => {
     const mx = Math.max(1, ...Object.values(pct)); const col = d3.color(ENC.rColor(ENC.rVer));
     shade = (id) => d3.interpolateRgb('#f1efe8', col)(Math.min(1, pct[id] / mx)); shade.pct = pct; shade.max = mx;
   }
+  const disp = ENC.rDisp && rc.length ? new Set(feats.map(f => ENC.rDisputa(f.id)).filter(d => d && d.falta < ENC.rUmbral).map(d => d.cod)) : null;
   const fill = (f) => { if (shade) return shade(f.id); const g = ENC.rGanador(f.id); return g ? ENC.rColor(g.partido) : 'var(--res-empty)'; };
   for (const [fs, pr] of [[pen, pPen], [can, pCan]]) {
     const path = d3.geoPath(pr);
     svg.append('g').selectAll('path').data(fs).join('path').attr('d', path).attr('fill', fill)
-      .attr('class', f => 'res-prov' + (f.id === ENC.rProv ? ' res-prov-on' : '')).attr('tabindex', 0)
-      .on('click', (ev, f) => { ENC.rProv = f.id; dash.draw('res-mapa'); dash.draw('res-detalle'); })
-      .on('keydown', (ev, f) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ENC.rProv = f.id; dash.draw('res-mapa'); dash.draw('res-detalle'); } })
-      .append('title').text(f => { const g = ENC.rGanador(f.id); return f.properties.provincia + (shade ? ': ' + ENC.fmtP(shade.pct[f.id]) + ' ' + ENC.rAlias(ENC.rVer) : g ? ': gana ' + ENC.rAlias(g.partido) + ' (' + g.txt + ')' : ': sin datos todavía'); });
+      .attr('class', f => 'res-prov' + (f.id === ENC.rProv ? ' res-prov-on' : '') + (disp ? (disp.has(f.id) ? ' res-prov-disp' : ' res-prov-fade') : '')).attr('data-cod', f => f.id).attr('tabindex', 0).attr('role', 'button').attr('aria-label', f => f.properties.provincia)
+      .on('click', (ev, f) => { ENC.rProv = f.id; dash.draw('res-mapa'); dash.draw('res-modal'); })
+      .on('keydown', (ev, f) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ENC.rProv = f.id; dash.draw('res-mapa'); dash.draw('res-modal'); } })
+      .append('title').text(f => { const g = ENC.rGanador(f.id); return f.properties.provincia + (shade ? ': ' + ENC.fmtP(shade.pct[f.id]) + ' ' + ENC.rAlias(ENC.rVer) : g ? ': gana ' + ENC.rAlias(g.partido) + ' (' + g.txt + ')' : ': sin datos todavía') + (disp && disp.has(f.id) ? ' · escaño en disputa' : ''); });
   }
   if (shade) { const lg = rMk('p', 'enc-muted res-maplg', 'Más intenso = más voto a ' + ENC.rAlias(ENC.rVer) + ' (máximo ' + ENC.fmtP(shade.max) + ').'); el.appendChild(lg); }
   else if (!rc.length) el.appendChild(rMk('p', 'enc-muted res-maplg', 'Sin datos todavía: el mapa se coloreará con el escrutinio.'));
 });
 
-dash.draw('res-detalle', (el) => {
+// Escaño en disputa: con los votos de la provincia, quién se llevó el último escaño y cuántos votos le faltaron al siguiente
+ENC.rDisputa = (cod) => {
+  if (!ENC.dhondt) return null;
+  const esc = ENC.rRows('escanos_provincia').find(x => x.cod === cod); if (!esc) return null;
+  const rs = ENC.rRows('res_congreso').filter(r => r.cod === cod); if (!rs.length) return null;
+  const part = ENC.rRows('res_participacion').find(r => r.cod === cod);
+  const r = ENC.dhondt(rs.map(x => ({ nombre: x.partido, votos: x.votos })), esc.escanos, part ? part.blancos || 0 : 0);
+  if (!r.ultimo || !r.siguiente) return null;
+  const pu = r.res[r.ultimo.p], ps = r.res[r.siguiente.p];
+  const falta = Math.max(1, Math.floor(r.ultimo.q * r.siguiente.d - ps.votos) + 1);
+  return { cod, provincia: esc.provincia, escanos: esc.escanos, gana: pu.nombre, aspirante: ps.nombre, falta, cociente: r.ultimo.q };
+};
+ENC.rDisp = false;
+ENC.rUmbral = 5000;
+
+dash.draw('res-disputa', (el) => {
   el.replaceChildren();
-  const geo = ENC.rRows('provincias_geo'); const g = geo.find(x => x.cod === ENC.rProv);
-  if (!g) { el.appendChild(rMk('p', 'enc-muted', 'Toca una provincia del mapa para ver cómo ha votado: Congreso y Senado.')); return; }
+  el.appendChild(rMk('h3', null, 'Escaños en disputa'));
+  el.appendChild(rMk('p', 'enc-muted', 'Provincias donde el último diputado se decidió por pocos votos: cuántos le faltaron al partido que se quedó más cerca.'));
+  const lab = rMk('label', 'res-switch'); const cb = rMk('input'); cb.type = 'checkbox'; cb.checked = ENC.rDisp;
+  cb.onchange = () => { ENC.rDisp = cb.checked; dash.draw('res-mapa'); };
+  lab.append(cb, rMk('span', null, 'Marcarlos en el mapa')); el.appendChild(lab);
+  const sl = rMk('label', 'res-sel'); sl.append('Margen menor de ');
+  const sel = rMk('select', 'enc-select');
+  sel.replaceChildren(...[1000, 2500, 5000, 10000, 25000].map(v => new Option(ENC.fmtN(v) + ' votos', v)));
+  sel.value = ENC.rUmbral; sel.onchange = () => { ENC.rUmbral = +sel.value; dash.draw('res-disputa'); dash.draw('res-mapa'); };
+  sl.appendChild(sel); el.appendChild(sl);
+  if (!ENC.rHay()) { el.appendChild(rMk('p', 'enc-muted res-vacio0', 'Se calculará con el escrutinio.')); return; }
+  const ds = ENC.rRows('provincias_geo').map(g => ENC.rDisputa(g.cod)).filter(d => d && d.falta < ENC.rUmbral).sort((a, b) => a.falta - b.falta);
+  if (!ds.length) { el.appendChild(rMk('p', 'enc-muted', 'Ningún escaño se decidió por menos de ' + ENC.fmtN(ENC.rUmbral) + ' votos.')); return; }
+  el.appendChild(rMk('p', 'res-dcount', ds.length + (ds.length === 1 ? ' escaño' : ' escaños') + ' por menos de ' + ENC.fmtN(ENC.rUmbral) + ' votos'));
+  const ul = rMk('ul', 'res-dlist');
+  for (const d of ds) {
+    const li = rMk('li'); const b = rMk('button', 'res-ditem'); b.type = 'button';
+    const top = rMk('span', 'res-dtop'); top.append(rMk('b', null, d.provincia), rMk('span', 'res-dfalta', ENC.fmtN(d.falta) + ' votos'));
+    const sub = rMk('span', 'enc-muted res-dsub'); const s1 = rMk('i', 'enc-sw'); s1.style.background = ENC.rColor(d.gana); const s2 = rMk('i', 'enc-sw'); s2.style.background = ENC.rColor(d.aspirante);
+    sub.append(s1, ENC.rAlias(d.gana) + ' frente a ', s2, ENC.rAlias(d.aspirante));
+    b.append(top, sub); b.onclick = () => { ENC.rProv = d.cod; dash.draw('res-mapa'); dash.draw('res-modal'); };
+    li.appendChild(b); ul.appendChild(li);
+  }
+  el.appendChild(ul);
+});
+
+ENC.rCerrar = () => { const last = ENC.rProv; ENC.rProv = null; dash.draw('res-modal'); dash.draw('res-mapa'); const p = document.querySelector('.res-prov[data-cod="' + last + '"]'); if (p) try { p.focus(); } catch (e) {} };
+if (!ENC._escBound) { ENC._escBound = true; document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && ENC.rProv) ENC.rCerrar(); }); }
+
+dash.draw('res-modal', (el) => {
+  el.replaceChildren();
+  const g = ENC.rRows('provincias_geo').find(x => x.cod === ENC.rProv);
+  el.hidden = !g; if (!g) return;
+  const back = rMk('div', 'res-mback'); back.onclick = ENC.rCerrar; el.appendChild(back);
+  const box = rMk('div', 'res-mbox'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Resultados de ' + g.provincia); box.tabIndex = -1;
+  const x = rMk('button', 'res-mclose', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Cerrar'); x.onclick = ENC.rCerrar; box.appendChild(x);
   const w0 = 'cod=' + ENC.enc(g.cod);
-  const esc = ENC.rRows('escanos_provincia').find(x => x.cod === g.cod);
-  el.appendChild(rMk('h3', null, g.provincia)); el.appendChild(rMk('p', 'enc-muted', g.ccaa + (esc ? ' · elige ' + esc.escanos + (esc.escanos === 1 ? ' diputado' : ' diputados') : '')));
+  const esc = ENC.rRows('escanos_provincia').find(q => q.cod === g.cod);
+  box.appendChild(rMk('h3', 'res-mtitle', g.provincia));
+  box.appendChild(rMk('p', 'enc-muted', g.ccaa + (esc ? ' · elige ' + esc.escanos + (esc.escanos === 1 ? ' diputado' : ' diputados') : '')));
   const part = ENC.rRows('res_participacion').find(r => r.cod === g.cod);
-  if (part) el.appendChild(rMk('p', 'enc-muted', 'Participación ' + ENC.fmtP(part.participacion, 2) + ' · ' + ENC.fmtN(part.votantes) + ' votantes · blancos ' + ENC.fmtN(part.blancos) + ' · nulos ' + ENC.fmtN(part.nulos), ['res_participacion', 'participacion', w0]));
-  // Congreso
-  el.appendChild(rMk('h4', 'res-dh', 'Congreso'));
+  if (part) box.appendChild(rMk('p', 'enc-muted', 'Participación ' + ENC.fmtP(part.participacion, 2) + ' · ' + ENC.fmtN(part.votantes) + ' votantes · blancos ' + ENC.fmtN(part.blancos) + ' · nulos ' + ENC.fmtN(part.nulos), ['res_participacion', 'participacion', w0]));
+  box.appendChild(rMk('h4', 'res-dh', 'Congreso'));
   const rs = ENC.rRows('res_congreso').filter(r => r.cod === g.cod).sort((a, b) => b.votos - a.votos);
-  if (!rs.length) el.appendChild(rMk('p', 'enc-muted', 'Resultados pendientes del escrutinio.'));
+  if (!rs.length) box.appendChild(rMk('p', 'enc-muted', 'Resultados pendientes del escrutinio.'));
   else {
     const tot = rs.reduce((a, r) => a + r.votos, 0) + (part ? part.blancos || 0 : 0);
     const seats = rs.filter(r => r.escanos > 0);
-    if (seats.length) { const bar = rMk('div', 'res-seats res-seats-sm'); for (const r of seats) { const sp = rMk('span', 'res-seat', String(r.escanos)); sp.style.flex = r.escanos + ' 0 0'; sp.style.background = ENC.rColor(r.partido); sp.title = ENC.rAlias(r.partido) + ': ' + r.escanos; bar.appendChild(sp); } el.appendChild(bar); }
-    const t = rMk('table', 'res-dt'); const hr = rMk('tr'); hr.append(rMk('th', null, 'Partido'), rMk('th', 'num', 'Votos'), rMk('th', 'num', '%'), rMk('th', 'num', 'Esc.')); const th0 = rMk('thead'); th0.appendChild(hr); t.appendChild(th0);
+    if (seats.length) { const bar = rMk('div', 'res-seats res-seats-sm'); for (const r of seats) { const sp = rMk('span', 'res-seat', String(r.escanos)); sp.style.flex = r.escanos + ' 0 0'; sp.style.background = ENC.rColor(r.partido); sp.title = ENC.rAlias(r.partido) + ': ' + r.escanos; bar.appendChild(sp); } box.appendChild(bar); }
+    const d = ENC.rDisputa(g.cod);
+    if (d) {
+      const dv = rMk('div', 'res-dbox' + (d.falta < ENC.rUmbral ? ' res-dbox-hot' : ''));
+      dv.append(rMk('b', null, 'Último escaño: '), document.createTextNode('se lo lleva ' + ENC.rAlias(d.gana) + '. A ' + ENC.rAlias(d.aspirante) + ' le faltaron '), rMk('b', null, ENC.fmtN(d.falta) + ' votos'), document.createTextNode(' para quitárselo.'));
+      box.appendChild(dv);
+    }
+    const wrap = rMk('div', 'res-mtable');
+    const t = rMk('table', 'res-dt'); const hr = rMk('tr'); hr.append(rMk('th', null, 'Partido'), rMk('th', 'num', 'Votos'), rMk('th', 'num', '%'), rMk('th', 'num', 'Escaños')); const th0 = rMk('thead'); th0.appendChild(hr); t.appendChild(th0);
     const tb = rMk('tbody');
-    for (const r of rs) { const tr = rMk('tr'); const th = rMk('th'); const sw = rMk('i', 'enc-sw'); sw.style.background = ENC.rColor(r.partido); th.append(sw, ENC.rAlias(r.partido));
+    for (const r of rs) { const tr = rMk('tr', r.escanos ? 'res-con' : null); const th = rMk('th'); const sw = rMk('i', 'enc-sw'); sw.style.background = ENC.rColor(r.partido); th.append(sw, ENC.rAlias(r.partido));
       const w = 'id=' + ENC.enc(r.id); tr.append(th, rMk('td', 'num', ENC.fmtN(r.votos), ['res_congreso', 'votos', w]), rMk('td', 'num', ENC.fmtP(100 * r.votos / tot, 2)), rMk('td', 'num', r.escanos ? String(r.escanos) : '–', ['res_congreso', 'escanos', w])); tb.appendChild(tr); }
-    t.appendChild(tb); el.appendChild(t);
+    t.appendChild(tb); wrap.appendChild(t); box.appendChild(wrap);
     const bt = rMk('button', 'enc-chip res-simbtn', 'Simular el reparto con estos votos'); bt.type = 'button';
-    bt.onclick = () => { if (ENC.simCargar) ENC.simCargar(g.cod); ENC.showTab('reparto'); }; el.appendChild(bt);
+    bt.onclick = () => { ENC.rProv = null; dash.draw('res-modal'); if (ENC.simCargar) ENC.simCargar(g.cod); ENC.showTab('reparto'); }; box.appendChild(bt);
   }
-  // Senado
-  el.appendChild(rMk('h4', 'res-dh', 'Senado'));
+  box.appendChild(rMk('h4', 'res-dh', 'Senado'));
   const ss = ENC.rRows('res_senado').filter(r => r.cod === g.cod).sort((a, b) => (a.circ || '').localeCompare(b.circ || '') || b.votos - a.votos);
-  if (!ss.length) { el.appendChild(rMk('p', 'enc-muted', 'Resultados pendientes del escrutinio.')); return; }
+  if (!ss.length) box.appendChild(rMk('p', 'enc-muted', 'Resultados pendientes del escrutinio.'));
   const circs = [...new Set(ss.map(r => r.circ))];
   for (const circ of circs) {
-    const cs = ss.filter(x => x.circ === circ); const el2 = cs.filter(x => x.electo);
-    if (circs.length > 1) el.appendChild(rMk('p', 'res-circ', circ));
+    const cs = ss.filter(q => q.circ === circ); const el2 = cs.filter(q => q.electo);
+    if (circs.length > 1) box.appendChild(rMk('p', 'res-circ', circ));
     const sum = {}; for (const r of el2) sum[ENC.rAlias(r.partido)] = (sum[ENC.rAlias(r.partido)] || 0) + 1;
-    if (el2.length) el.appendChild(rMk('p', 'enc-muted', 'Queda: ' + Object.entries(sum).map(([p, n]) => p + ' ' + n).join(' · ')));
+    if (el2.length) box.appendChild(rMk('p', 'enc-muted', 'Queda: ' + Object.entries(sum).map(([p, n]) => p + ' ' + n).join(' · ')));
     const ul = rMk('ul', 'res-senlist');
     for (const r of cs) { const li = rMk('li', r.electo ? 'res-electo' : null); const sw = rMk('i', 'enc-sw'); sw.style.background = ENC.rColor(r.partido);
       li.append(sw, rMk('span', null, r.candidato, ['res_senado', 'candidato', 'id=' + ENC.enc(r.id)]), rMk('span', 'enc-muted', ' ' + ENC.rAlias(r.partido) + ' · ' + ENC.fmtN(r.votos) + ' votos' + (r.electo ? ' · electo' : ''))); ul.appendChild(li); }
-    el.appendChild(ul);
+    box.appendChild(ul);
   }
+  el.appendChild(box);
+  setTimeout(() => { try { box.focus(); } catch (e) {} }, 0);
 });
 
 // ---------- Acierto de las encuestas ----------
