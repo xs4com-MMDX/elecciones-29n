@@ -919,6 +919,10 @@ window.dash=(function(){
       <div><h2>Comparativa de sondeos y mayorías</h2><p class="enc-muted">Los sondeos de las 20:00, uno al lado del otro, y cómo quedaría la mayoría absoluta en su escenario bajo, medio y alto.</p></div>
       <div class="enc-card res-pucard0" data-draw="res-pucomp" data-source="res_pieurna partidos"></div>
     </section>
+    <section class="enc-section" id="res-escvs">
+      <div><h2>Escrutinio en directo frente a los sondeos</h2><p class="enc-muted">Los datos oficiales a medida que avanza el recuento, partido a partido, junto a la horquilla que daba cada sondeo.</p></div>
+      <div class="enc-card res-pucard0" data-draw="res-escvs" data-source="res_nacional res_pieurna res_estado"></div>
+    </section>
     <section class="enc-tiles" data-draw="res-kpis" data-source="res_nacional res_participacion res_senado"></section>
     <section class="enc-section">
       <div><h2>Congreso: reparto de los 350 escaños</h2><p class="enc-muted">La marca señala la mayoría absoluta (176).</p></div>
@@ -2685,6 +2689,33 @@ dash.draw('res-pucomp', (el) => {
     grid.appendChild(card);
   }
   el.appendChild(grid);
+});
+
+// ---------- Escrutinio en directo frente a los sondeos ----------
+dash.draw('res-escvs', (el) => {
+  el.replaceChildren();
+  const nac = ENC.rRows('res_nacional'); const pu = ENC.rRows('res_pieurna'); const st = ENC.rRows('res_estado')[0] || {};
+  if (!nac.length) { el.appendChild(rMk('p', 'enc-muted res-vacio', 'Aquí aparecerán los primeros datos del escrutinio (Interior los publica desde las 21:00), comparados con cada sondeo a pie de urna. Los sondeos se mantienen arriba.')); return; }
+  el.appendChild(rMk('p', 'res-dcount', (st.escrutado != null ? 'Escrutado: ' + ENC.fmtP(st.escrutado, 2) : 'Escrutinio provisional') + (st.actualizado ? ' · ' + st.actualizado : '')));
+  const medios = [...new Set(pu.map(r => r.medio))];
+  const w = rMk('div', 'enc-tablewrap'); const t = rMk('table', 'res-dt res-cmp');
+  const hr = rMk('tr'); for (const h of ['Partido', 'Votos', '%', 'Escaños']) hr.appendChild(rMk('th', h === 'Partido' ? null : 'num', h));
+  for (const m of medios) hr.appendChild(rMk('th', 'num', 'Sondeo ' + m));
+  const th = rMk('thead'); th.appendChild(hr); t.appendChild(th); const tb = rMk('tbody');
+  for (const r of nac.filter(x => x.escanos > 0 || x.pct >= 0.5)) {
+    const tr = rMk('tr'); const c = rMk('th'); const sw = rMk('i', 'enc-sw'); sw.style.background = ENC.rColor(r.partido); c.append(sw, ENC.rAlias(r.partido));
+    tr.append(c, rMk('td', 'num', ENC.fmtN(r.votos)), rMk('td', 'num', ENC.fmtP(r.pct, 2)), rMk('td', 'num', String(r.escanos)));
+    for (const m of medios) {
+      const s = pu.find(x => x.medio === m && ENC.rAlias(x.partido) === ENC.rAlias(r.partido));
+      const td = rMk('td', 'num');
+      if (s) { const ok = r.escanos >= s.esc_min && r.escanos <= s.esc_max; td.textContent = (s.esc_min === s.esc_max ? s.esc_min : s.esc_min + '–' + s.esc_max) + (ok ? ' ✓' : (r.escanos < s.esc_min ? ' ▼' : ' ▲')); td.className = 'num ' + (ok ? 'res-scsi' : 'res-scno'); td.title = ok ? 'Dentro de la horquilla' : (r.escanos < s.esc_min ? 'El escrutinio va por debajo' : 'El escrutinio va por encima'); }
+      else td.textContent = '—';
+      tr.appendChild(td);
+    }
+    tb.appendChild(tr);
+  }
+  t.appendChild(tb); w.appendChild(t); el.appendChild(w);
+  el.appendChild(rMk('p', 'enc-muted', '✓ dentro de la horquilla del sondeo; ▼ por debajo; ▲ por encima. Con poco escrutado el reparto aún puede cambiar mucho.'));
 });
 
 </script>
