@@ -357,6 +357,9 @@ a{color:#1f6fb8}
 .rpe-sum { margin:8px 0 0; font-size:var(--cds-font-size-body); }
 .rpe-cc { margin:14px 0 6px; font-weight:var(--cds-font-weight-medium); color:var(--color-fg-muted); }
 .res-mbox .rpe-card { border:0; padding:0; background:transparent; }
+.res-modal.res-modal-anc { position:absolute; inset:auto; top:0; left:0; right:0; align-items:flex-start; padding:16px; }
+.res-modal.res-modal-anc .res-mback { position:absolute; inset:0; }
+.res-modal.res-modal-anc .res-mbox { max-height:none; border-radius:20px; width:min(560px,100%); }
 
 /* ===== Tema web «Observatorio 29N» · estilo limpio tipo Apple con verde lima (Pantone 382 C) ===== */
 :root{
@@ -2623,8 +2626,25 @@ dash.draw('res-modal', (el) => {
     box.appendChild(ul);
   }
   el.appendChild(box);
-  setTimeout(() => { try { box.focus(); } catch (e) {} }, 0);
+  ENC.rColocar(el, box);
 });
+
+// Coloca la ventana junto al mapa cuando la página está dentro de un marco que crece con el contenido
+// (visor de Claude): ahí position:fixed la centraría en mitad de una página muy alta, lejos de donde se tocó.
+ENC.rColocar = (el, box) => {
+  const alto = window.innerHeight, doc = document.documentElement.scrollHeight;
+  const marcoAlto = alto > 1400 && doc - alto < 120;
+  el.classList.toggle('res-modal-anc', marcoAlto);
+  box.style.marginTop = '';
+  if (marcoAlto) {
+    const op = el.offsetParent || document.body; const r0 = op.getBoundingClientRect();
+    el.style.height = Math.max(op.scrollHeight, doc) + 'px';
+    const a = document.querySelector('.res-prov-on') || document.querySelector('.res-mapcard') || document.querySelector('#res-mapa-sec');
+    const y = a ? a.getBoundingClientRect().top - r0.top : 0;
+    box.style.marginTop = Math.max(8, y - 140) + 'px';
+  } else el.style.height = '';
+  setTimeout(() => { try { box.focus({ preventScroll: true }); } catch (e) {} try { box.scrollIntoView({ block: marcoAlto ? 'center' : 'nearest' }); } catch (e) {} }, 30);
+};
 
 // ---------- Acierto de las encuestas ----------
 dash.draw('res-ranking', (el) => {
