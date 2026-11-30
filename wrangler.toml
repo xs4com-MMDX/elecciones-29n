@@ -1,0 +1,9 @@
+# Configuración de Cloudflare Pages (Netlify ignora este archivo)
+name = "elecciones-29n"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-11-30"
+
+# Contador de visitas: espacio KV "visitas-29n"
+[[kv_namespaces]]
+binding = "VISITAS"
+id = "e98833579c1849a1aa90685275272e40"

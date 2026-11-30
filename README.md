@@ -14,6 +14,6 @@ La web también funciona en Cloudflare Pages desde este repositorio:
 
 - Build command: (vacío) · Build output directory: `public`
 - Las funciones del contador están en `functions/api/` (equivalen a las de `netlify/functions/`).
-- Crea un espacio de Workers KV y enlázalo al proyecto con el nombre de variable `VISITAS`.
+- El espacio KV `visitas-29n` ya está creado y enlazado como `VISITAS` en `wrangler.toml`.
 - Añade la variable de entorno secreta `STATS_PASSWORD` (contraseña de `/estadisticas/`).
 - Las cabeceras de seguridad están en `public/_headers`.
