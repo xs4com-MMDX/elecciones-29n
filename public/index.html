@@ -161,6 +161,9 @@ a{color:#1f6fb8}
 .res-seat { display:flex; align-items:center; justify-content:center; color:#fff; font-size:var(--cds-font-size-caption); font-weight:var(--cds-font-weight-medium); text-shadow:0 0 2px rgba(0,0,0,.5); }
 .res-mayoria { position:absolute; left:50.14%; top:-5px; bottom:-5px; border-left:2px dashed var(--color-fg); }
 .res-legend { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:10px; font-size:var(--cds-font-size-caption); }
+.res-grupos { display:flex; gap:2px; margin-top:6px; }
+.res-grupo { border-top:2px solid var(--color-fg-muted, #888); padding-top:3px; font-size:var(--cds-font-size-caption); text-align:center; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (max-width:520px) { .res-grupo { white-space:normal; line-height:1.2; } }
 .res-lgi { display:inline-flex; align-items:center; gap:5px; }
 #tabla-res { min-width:420px; }
 .res-ctrl { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-bottom:var(--cds-gap-sm); }
@@ -945,7 +948,7 @@ window.dash=(function(){
     </section>
     <div class="res-modal" data-draw="res-modal" data-source="provincias_geo res_congreso res_senado res_participacion escanos_provincia res_prov_esc res_sen_prov" hidden></div>
     <section class="enc-section">
-      <div><h2>Congreso: reparto de los 350 escaños</h2><p class="enc-muted">La marca señala la mayoría absoluta (176). Las dos últimas columnas comparan con las generales del 23J de 2023 (escaños y puntos de porcentaje). Frente Amplio se compara con Sumar 2023, que también incluía a Podemos y Compromís.</p></div>
+      <div><h2>Congreso: reparto de los 350 escaños</h2><p class="enc-muted">Ordenado de izquierda a derecha: PP y Vox, PSOE y Frente Amplio, y el resto, con la suma de cada grupo debajo. La marca señala la mayoría absoluta (176). Las dos últimas columnas comparan con las generales del 23J de 2023 (escaños y puntos de porcentaje). Frente Amplio se compara con Sumar 2023, que también incluía a Podemos y Compromís.</p></div>
       <div class="enc-card res-barcard" data-draw="res-barra" data-source="res_nacional"></div>
       <div class="enc-card enc-tablewrap">
         <table id="tabla-res"><thead><tr><th>Partido</th><th class="num">Votos</th><th class="num">% voto válido</th><th class="num">Escaños</th><th class="num">23J 2023</th><th class="num">Diferencia</th></tr></thead>
@@ -2445,13 +2448,20 @@ dash.draw('res-kpis', (el) => {
   for (const [l, n, m, src] of tiles) { const c = rMk('div', 'enc-card'); c.append(rMk('div', 'enc-tile-label', l), rMk('div', 'enc-tile-num', n, src), rMk('div', 'enc-muted', m)); el.appendChild(c); }
 });
 
+ENC.rGrupos = [{ n: 'PP + Vox', ps: ['PP', 'UPN-PP', 'Vox'] }, { n: 'PSOE + Frente Amplio', ps: ['PSOE', 'Frente Amplio'] }];
+ENC.rGrupo = (p) => { const a = ENC.rAlias(p); for (let i = 0; i < ENC.rGrupos.length; i++) { const j = ENC.rGrupos[i].ps.findIndex(x => a === x || a.startsWith(x + ' ')); if (j >= 0) return [i, j]; } return [ENC.rGrupos.length, 0]; };
+ENC.rOrdGrupo = (a, b) => { const ga = ENC.rGrupo(a.partido), gb = ENC.rGrupo(b.partido); return ga[0] - gb[0] || ga[1] - gb[1] || b.escanos - a.escanos || (b.votos || 0) - (a.votos || 0); };
 dash.draw('res-barra', (el) => {
   el.replaceChildren();
-  const nac = ENC.rRows('res_nacional').filter(r => r.escanos > 0);
+  const nac = ENC.rRows('res_nacional').filter(r => r.escanos > 0).sort(ENC.rOrdGrupo);
   if (!nac.length) { el.appendChild(rMk('p', 'enc-muted res-vacio', 'El reparto de los 350 escaños aparecerá aquí con el escrutinio.')); return; }
   const bar = rMk('div', 'res-seats');
-  for (const r of nac) { const s = rMk('span', 'res-seat', r.escanos >= 6 ? String(r.escanos) : ''); s.style.flex = r.escanos + ' 0 0'; s.style.background = ENC.rColor(r.partido); s.title = ENC.rAlias(r.partido) + ': ' + r.escanos + ' escaños'; bar.appendChild(s); }
+  for (const r of nac) { const s = rMk('span', 'res-seat', r.escanos >= ((el.clientWidth || 800) < 520 ? 14 : 6) ? String(r.escanos) : ''); s.style.flex = r.escanos + ' 0 0'; s.style.background = ENC.rColor(r.partido); s.title = ENC.rAlias(r.partido) + ': ' + r.escanos + ' escaños'; bar.appendChild(s); }
   const wrap = rMk('div', 'res-seatwrap'); wrap.appendChild(bar); const m = rMk('i', 'res-mayoria'); m.title = 'Mayoría absoluta: 176'; wrap.appendChild(m); el.appendChild(wrap);
+  const gw = rMk('div', 'res-grupos'); const gs = {};
+  for (const r of nac) { const g = ENC.rGrupo(r.partido)[0]; gs[g] = (gs[g] || 0) + r.escanos; }
+  for (const g of Object.keys(gs).map(Number).sort((a, b) => a - b)) { const d = rMk('div', 'res-grupo'); d.style.flex = gs[g] + ' 0 0'; d.append(rMk('b', null, String(gs[g])), rMk('span', null, ' ' + (ENC.rGrupos[g] ? ENC.rGrupos[g].n : 'Resto'))); d.title = (ENC.rGrupos[g] ? ENC.rGrupos[g].n : 'Resto') + ': ' + gs[g] + ' escaños' + (gs[g] >= 176 ? ' (mayoría absoluta)' : ' (faltan ' + (176 - gs[g]) + ' para la mayoría)'); gw.appendChild(d); }
+  el.appendChild(gw);
   const lg = rMk('div', 'res-legend');
   for (const r of nac) { const it = rMk('span', 'res-lgi'); const sw = rMk('i', 'enc-sw'); sw.style.background = ENC.rColor(r.partido); it.append(sw, ENC.rAlias(r.partido) + ' ' + r.escanos); lg.appendChild(it); }
   el.appendChild(lg);
@@ -2461,7 +2471,7 @@ dash.draw('res-tabla', (tb) => {
   tb.replaceChildren();
   const nac = ENC.rRows('res_nacional');
   if (!nac.length) { const tr = rMk('tr'); const td = rMk('td', 'enc-muted', 'Pendiente del escrutinio.'); td.colSpan = 6; tr.appendChild(td); tb.appendChild(tr); return; }
-  for (const r of nac.filter(x => x.pct >= 0.3 || x.escanos > 0)) {
+  for (const r of nac.filter(x => x.pct >= 0.3 || x.escanos > 0).sort(ENC.rOrdGrupo)) {
     const tr = rMk('tr'); const th = rMk('th'); th.scope = 'row'; const sw = rMk('i', 'enc-sw'); sw.style.background = ENC.rColor(r.partido); th.append(sw, ENC.rAlias(r.partido)); if (r.candidatura && !['FA', r.partido.toUpperCase(), ENC.rAlias(r.partido).toUpperCase()].includes(r.candidatura.toUpperCase())) th.append(rMk('span', 'enc-muted res-cand', ' ' + r.candidatura));
     const a = ENC.r23(r.partido), df = ENC.rDif(r); const t23 = rMk('td', 'num', a && a.escanos_2023 != null ? a.escanos_2023 + (a.pct_2023 != null ? ' · ' + ENC.fmtP(a.pct_2023, 2) : '') : (a ? 'en Sumar' : '—')); t23.title = df.title;
     const tdf = rMk('td', 'num ' + df.cls, df.txt); tdf.title = df.title;
