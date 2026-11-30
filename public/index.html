@@ -241,6 +241,8 @@ a{color:#1f6fb8}
 .res-mtable .res-con th { font-weight:var(--cds-font-weight-medium); }
 .res-cand { font-size:12px; font-weight:400; }
 .res-mtable td.num, .res-mtable th.num { white-space:nowrap; }
+.res-mtable tbody th { white-space:normal; } .res-mtable th .res-cand { display:block; margin-left:16px; line-height:1.2; }
+@media (max-width:480px) { .res-mtable .res-dt td, .res-mtable .res-dt th { padding-left:4px; padding-right:4px; } }
 .res-senprov { margin:4px 0; line-height:1.9; } .res-senprov .enc-sw { margin-right:4px; }
 @keyframes resfade { from { opacity:0; } to { opacity:1; } }
 @keyframes respop { from { opacity:0; transform:translateY(12px) scale(.98); } to { opacity:1; transform:none; } }
@@ -357,6 +359,8 @@ a{color:#1f6fb8}
 .rpe-list li { display:grid; grid-template-columns:12px 1fr auto auto 30px; gap:6px; align-items:center; }
 .rpe-d { text-align:right; font-variant-numeric:tabular-nums; font-size:var(--cds-font-size-caption); font-weight:var(--cds-font-weight-medium); }
 .rpe-v { color:var(--color-fg-muted); font-size:var(--cds-font-size-caption); font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+.rpe-mas { font-size:var(--cds-font-size-caption); color:var(--color-fg-link, #1f6fb8); }
+.rpe-card:hover { border-color:#a9b900; } .rpe-card:focus-visible { outline:2px solid #a9b900; }
 .rpe-foot { font-size:var(--cds-font-size-caption); }
 .rpe-sum { margin:8px 0 0; font-size:var(--cds-font-size-body); }
 .rpe-cc { margin:14px 0 6px; font-weight:var(--cds-font-weight-medium); color:var(--color-fg-muted); }
@@ -2529,8 +2533,8 @@ dash.draw('res-mapa', (el) => {
     const path = d3.geoPath(pr);
     svg.append('g').selectAll('path').data(fs).join('path').attr('d', path).attr('fill', fill)
       .attr('class', f => 'res-prov' + (f.id === ENC.rProv ? ' res-prov-on' : '') + (disp ? (disp.has(f.id) ? ' res-prov-disp' : ' res-prov-fade') : '')).attr('data-cod', f => f.id).attr('tabindex', 0).attr('role', 'button').attr('aria-label', f => f.properties.provincia)
-      .on('click', (ev, f) => { ENC.rProv = f.id; dash.draw('res-mapa'); dash.draw('res-modal'); })
-      .on('keydown', (ev, f) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ENC.rProv = f.id; dash.draw('res-mapa'); dash.draw('res-modal'); } })
+      .on('click', (ev, f) => ENC.rAbrir(f.id))
+      .on('keydown', (ev, f) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ENC.rAbrir(f.id); } })
       .append('title').text(f => { const g = ENC.rGanador(f.id); return f.properties.provincia + (shade ? ': ' + ENC.fmtP(shade.pct[f.id]) + ' ' + ENC.rAlias(ENC.rVer) : g ? ': gana ' + ENC.rAlias(g.partido) + ' (' + g.txt + ')' : ': sin datos todavía') + (disp && disp.has(f.id) ? ' · escaño en disputa' : ''); });
   }
   if (shade) { const lg = rMk('p', 'enc-muted res-maplg', 'Más intenso = más voto a ' + ENC.rAlias(ENC.rVer) + ' (máximo ' + ENC.fmtP(shade.max) + ').'); el.appendChild(lg); }
@@ -2578,13 +2582,14 @@ dash.draw('res-disputa', (el) => {
     const top = rMk('span', 'res-dtop'); top.append(rMk('b', null, d.provincia), rMk('span', 'res-dfalta', ENC.fmtN(d.falta) + ' votos'));
     const sub = rMk('span', 'enc-muted res-dsub'); const s1 = rMk('i', 'enc-sw'); s1.style.background = ENC.rColor(d.gana); const s2 = rMk('i', 'enc-sw'); s2.style.background = ENC.rColor(d.aspirante);
     sub.append(s1, ENC.rAlias(d.gana) + ' frente a ', s2, ENC.rAlias(d.aspirante));
-    b.append(top, sub); b.onclick = () => { ENC.rProv = d.cod; dash.draw('res-mapa'); dash.draw('res-modal'); };
+    b.append(top, sub); b.onclick = () => ENC.rAbrir(d.cod, b);
     li.appendChild(b); ul.appendChild(li);
   }
   el.appendChild(ul);
 });
 
-ENC.rCerrar = () => { const last = ENC.rProv; ENC.rProv = null; dash.draw('res-modal'); dash.draw('res-mapa'); const p = document.querySelector('.res-prov[data-cod="' + last + '"]'); if (p) try { p.focus(); } catch (e) {} };
+ENC.rCerrar = () => { const last = ENC.rProv; ENC.rProv = null; dash.draw('res-modal'); dash.draw('res-mapa'); const an = ENC.rAncla && ENC.rAncla.isConnected ? ENC.rAncla : null; ENC.rAncla = null; const p = an || document.querySelector('.res-prov[data-cod="' + last + '"]'); if (p) try { p.focus({ preventScroll: !!an }); } catch (e) {} };
+ENC.rAbrir = (cod, ancla) => { ENC.rAncla = ancla || null; ENC.rProv = cod; dash.draw('res-mapa'); dash.draw('res-modal'); };
 if (!ENC._escBound) { ENC._escBound = true; document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && ENC.rProv) ENC.rCerrar(); }); }
 
 dash.draw('res-modal', (el) => {
@@ -2656,7 +2661,7 @@ ENC.rColocar = (el, box) => {
   if (marcoAlto) {
     const op = el.offsetParent || document.body; const r0 = op.getBoundingClientRect();
     el.style.height = Math.max(op.scrollHeight, doc) + 'px';
-    const a = document.querySelector('.res-prov-on') || document.querySelector('.res-mapcard') || document.querySelector('#res-mapa-sec');
+    const a = (ENC.rAncla && ENC.rAncla.isConnected ? ENC.rAncla : null) || document.querySelector('.res-prov-on') || document.querySelector('.res-mapcard') || document.querySelector('#res-mapa-sec');
     const y = a ? a.getBoundingClientRect().top - r0.top : 0;
     box.style.marginTop = Math.max(8, y - 140) + 'px';
   } else el.style.height = '';
@@ -2900,7 +2905,9 @@ ENC.rProvCard = (rows, big) => {
   }
   card.appendChild(ul);
   card.appendChild(rMk('span', 'enc-muted rpe-foot', tot + ' escaños · participación ' + ENC.fmtP(r0.participacion, 2) + (rcp.length ? ' · votos y % sobre voto válido' : '')));
-  card.style.cursor = 'pointer'; card.onclick = () => { ENC.rProv = r0.cod; dash.draw('res-mapa'); dash.draw('res-modal'); };
+  card.style.cursor = 'pointer'; card.tabIndex = 0; card.setAttribute('role', 'button'); card.setAttribute('aria-label', 'Ver todos los resultados de ' + r0.provincia);
+  card.onclick = () => ENC.rAbrir(r0.cod, card); card.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ENC.rAbrir(r0.cod, card); } };
+  card.appendChild(rMk('span', 'rpe-mas', 'Ver votos de todos los partidos ›'));
   return card;
 };
 dash.draw('res-prov-esc', (el) => {
