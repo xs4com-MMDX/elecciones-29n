@@ -354,8 +354,9 @@ a{color:#1f6fb8}
 .rpe-big { border:2px solid #a9b900; }
 .rpe-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
 .rpe-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px; font-size:var(--cds-font-size-body); }
-.rpe-list li { display:grid; grid-template-columns:12px 1fr auto 30px; gap:6px; align-items:center; }
+.rpe-list li { display:grid; grid-template-columns:12px 1fr auto auto 30px; gap:6px; align-items:center; }
 .rpe-d { text-align:right; font-variant-numeric:tabular-nums; font-size:var(--cds-font-size-caption); font-weight:var(--cds-font-weight-medium); }
+.rpe-v { color:var(--color-fg-muted); font-size:var(--cds-font-size-caption); font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
 .rpe-foot { font-size:var(--cds-font-size-caption); }
 .rpe-sum { margin:8px 0 0; font-size:var(--cds-font-size-body); }
 .rpe-cc { margin:14px 0 6px; font-weight:var(--cds-font-weight-medium); color:var(--color-fg-muted); }
@@ -949,7 +950,7 @@ window.dash=(function(){
     </section>
     <section class="enc-section" id="res-prov-sec">
       <div><h2>Escaños por provincia y cambio frente a 2023</h2><p class="enc-muted">Cómo va el reparto de diputados en cada provincia según el escrutinio, empezando por Euskadi y Navarra, y cuántos gana o pierde cada partido respecto a las generales de 2023.</p></div>
-      <div data-draw="res-prov-esc" data-source="res_prov_esc partidos"></div>
+      <div data-draw="res-prov-esc" data-source="res_prov_esc partidos res_congreso res_participacion"></div>
     </section>
     <section class="enc-section" id="res-evol-sec">
       <div><h2>Evolución del escrutinio cada 15 minutos</h2><p class="enc-muted">Cómo han ido cambiando los escaños de cada partido a medida que avanzaba el recuento.</p></div>
@@ -2883,19 +2884,22 @@ ENC.rProvCard = (rows, big) => {
   const top = rMk('div', 'rpe-top'); top.append(rMk('b', null, r0.provincia), rMk('span', 'enc-muted', ENC.fmtP(r0.escrutado, 2) + ' escrutado'));
   card.appendChild(top);
   const tot = rows.reduce((a, r) => a + r.escanos, 0);
+  const rcp = ENC.rRows('res_congreso').filter(q => q.cod === r0.cod); const vot = {}; for (const q of rcp) vot[q.partido] = (vot[q.partido] || 0) + q.votos;
+  const pbl = ENC.rRows('res_participacion').find(q => q.cod === r0.cod); const val = rcp.reduce((a, q) => a + q.votos, 0) + (pbl && pbl.blancos || 0);
+  const ord = (a, b) => b.escanos - a.escanos || (vot[b.partido] || 0) - (vot[a.partido] || 0) || b.escanos_2023 - a.escanos_2023;
   const bar = rMk('div', 'res-seats res-seats-sm');
-  for (const r of rows.filter(x => x.escanos > 0).sort((a, b) => b.escanos - a.escanos)) { const sp = rMk('span', 'res-seat', String(r.escanos)); sp.style.flex = r.escanos + ' 0 0'; sp.style.background = ENC.rColor(r.partido); sp.title = ENC.rAlias(r.partido) + ': ' + r.escanos; bar.appendChild(sp); }
+  for (const r of rows.filter(x => x.escanos > 0).sort(ord)) { const sp = rMk('span', 'res-seat', String(r.escanos)); sp.style.flex = r.escanos + ' 0 0'; sp.style.background = ENC.rColor(r.partido); sp.title = ENC.rAlias(r.partido) + ': ' + r.escanos; bar.appendChild(sp); }
   card.appendChild(bar);
   const ul = rMk('ul', 'rpe-list');
-  for (const r of rows.slice().sort((a, b) => b.escanos - a.escanos || b.escanos_2023 - a.escanos_2023)) {
+  for (const r of rows.slice().sort(ord)) {
     const d = r.escanos - r.escanos_2023; const li = rMk('li'); const sw = rMk('i', 'enc-sw'); sw.style.background = ENC.rColor(r.partido);
-    li.append(sw, rMk('span', null, ENC.rAlias(r.partido)), rMk('b', null, String(r.escanos), ['res_prov_esc', 'escanos', 'id=' + ENC.enc(r.id)]),
+    li.append(sw, rMk('span', null, ENC.rAlias(r.partido)), rMk('span', 'rpe-v', vot[r.partido] != null ? ENC.fmtN(vot[r.partido]) + ' · ' + ENC.fmtP(100 * vot[r.partido] / val) : ''), rMk('b', null, String(r.escanos), ['res_prov_esc', 'escanos', 'id=' + ENC.enc(r.id)]),
       rMk('span', 'rpe-d ' + (d > 0 ? 'res-scsi' : d < 0 ? 'res-scno' : 'enc-muted'), d > 0 ? '+' + d : d < 0 ? '−' + (-d) : '='));
-    li.title = 'En 2023: ' + r.escanos_2023;
+    li.title = (vot[r.partido] != null ? ENC.fmtN(vot[r.partido]) + ' votos. ' : '') + 'En 2023: ' + r.escanos_2023 + ' escaños';
     ul.appendChild(li);
   }
   card.appendChild(ul);
-  card.appendChild(rMk('span', 'enc-muted rpe-foot', tot + ' escaños · participación ' + ENC.fmtP(r0.participacion, 2)));
+  card.appendChild(rMk('span', 'enc-muted rpe-foot', tot + ' escaños · participación ' + ENC.fmtP(r0.participacion, 2) + (rcp.length ? ' · votos y % sobre voto válido' : '')));
   card.style.cursor = 'pointer'; card.onclick = () => { ENC.rProv = r0.cod; dash.draw('res-mapa'); dash.draw('res-modal'); };
   return card;
 };
