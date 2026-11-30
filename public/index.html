@@ -171,6 +171,14 @@ a{color:#1f6fb8}
 .res-mapgrid { display:grid; grid-template-columns:minmax(0,2fr) minmax(240px,1fr); gap:var(--cds-gap-md); align-items:start; }
 @media (max-width: 760px) { .res-mapgrid { grid-template-columns:1fr; } }
 .res-mapcard, .res-detcard { padding:var(--cds-pad-md); }
+.res-mtip { position:absolute; z-index:20; pointer-events:none; background:var(--cds-surface-popover, #fff); border:1px solid var(--cds-border, #ddd); box-shadow:var(--cds-shadow-popover, 0 6px 24px rgba(0,0,0,.18)); border-radius:10px; padding:10px 12px; width:290px; max-width:calc(100% - 8px); font-size:var(--cds-font-size-caption); }
+.res-mtip[hidden] { display:none; }
+.res-ficha .res-fh { display:block; font-size:var(--cds-font-size-body); margin-bottom:2px; }
+.res-ft { width:100%; border-collapse:collapse; margin-top:6px; font-variant-numeric:tabular-nums; }
+.res-ft th, .res-ft td { padding:2px 4px; border-bottom:1px solid var(--color-border, #eee); text-align:left; white-space:nowrap; }
+.res-ft .num { text-align:right; } .res-ft .res-con td { font-weight:600; } .res-ft .enc-sw { margin-right:4px; }
+.res-fsub { margin-top:6px; font-weight:600; } .res-fsen div { margin:2px 0; } .res-fsen .enc-sw { margin-right:4px; }
+.res-fpie { margin-top:6px; }
 .res-svg { width:100%; height:auto; display:block; }
 .res-prov { stroke:var(--color-bg, #fff); stroke-width:.7; cursor:pointer; outline:none; }
 .res-prov:hover, .res-prov:focus { stroke:var(--color-fg); stroke-width:1.5; }
@@ -939,7 +947,7 @@ window.dash=(function(){
       <div class="enc-card" ><div class="enc-chart enc-hemi" data-draw="res-hemi" data-source="res_nacional res_estado partidos res_2023"></div></div>
     </section>
     <section class="enc-section" id="res-mapa-sec">
-      <div><h2>Mapa por provincias</h2><p class="enc-muted">Toca una provincia y se abre una ficha con todos los partidos de más a menos votados, sus porcentajes y escaños, cuántos votos decidieron el último escaño y cómo queda su Senado. A la derecha, los escaños que se decidieron por pocos votos.</p></div>
+      <div><h2>Mapa por provincias</h2><p class="enc-muted">Pasa el ratón por una provincia para ver al momento los votos, porcentajes y escaños de todos sus partidos. Al tocarla o hacer clic se abre la ficha completa con todos los partidos de más a menos votados, sus porcentajes y escaños, cuántos votos decidieron el último escaño y cómo queda su Senado. A la derecha, los escaños que se decidieron por pocos votos.</p></div>
       <div class="res-ctrl" data-draw="res-controles" data-source="res_nacional"></div>
       <div class="res-mapgrid">
         <div class="enc-card res-mapcard" data-draw="res-mapa" data-source="provincias_geo res_congreso res_senado res_prov_esc res_ajustados res_sen_prov"></div>
@@ -2516,8 +2524,41 @@ ENC.rGanador = (cod) => {
   return { partido: w.partido, txt: ENC.fmtP(100 * w.votos / tot) + ' de los votos' };
 };
 
+// Ficha rápida de una provincia (al pasar el ratón por el mapa): votos, % y escaños de todos los partidos
+ENC.rFicha = (cod) => {
+  const g = ENC.rRows('provincias_geo').find(x => x.cod === cod); if (!g) return null;
+  const f = rMk('div', 'res-ficha'); const esc = ENC.rRows('escanos_provincia').find(q => q.cod === cod);
+  f.appendChild(rMk('b', 'res-fh', g.provincia + (esc ? ' · ' + esc.escanos + (esc.escanos === 1 ? ' diputado' : ' diputados') : '')));
+  const part = ENC.rRows('res_participacion').find(r => r.cod === cod);
+  if (part && part.votantes) f.appendChild(rMk('div', 'enc-muted', 'Participación ' + ENC.fmtP(part.participacion, 2) + ' · ' + ENC.fmtN(part.votantes) + ' votantes'));
+  if (ENC.rCam === 'senado') {
+    const sp = ENC.rRows('res_sen_prov').filter(r => r.cod === cod);
+    const ul = rMk('div', 'res-fsen'); for (const r of sp) { const d = rMk('div'); const sw = rMk('i', 'enc-sw'); sw.style.background = ENC.senColor(r.partido); d.append(sw, (sp.some(q => q.circ !== r.circ) ? r.circ + ': ' : '') + r.lista + ' ', rMk('b', null, String(r.senadores))); ul.appendChild(d); }
+    f.appendChild(rMk('div', 'res-fsub', 'Senado · senadores elegidos')); f.appendChild(sp.length ? ul : rMk('div', 'enc-muted', 'Sin datos'));
+  } else {
+    const rs = ENC.rRows('res_congreso').filter(r => r.cod === cod).sort((a, b) => b.escanos - a.escanos || b.votos - a.votos);
+    if (!rs.length) f.appendChild(rMk('div', 'enc-muted', 'Sin votos por provincia todavía'));
+    else {
+      const tot = rs.reduce((a, r) => a + r.votos, 0) + (part && part.blancos || 0);
+      const t = rMk('table', 'res-ft'); const hr = rMk('tr'); hr.append(rMk('th', null, 'Partido'), rMk('th', 'num', 'Votos'), rMk('th', 'num', '%'), rMk('th', 'num', 'Esc.')); const th0 = rMk('thead'); th0.appendChild(hr); t.appendChild(th0);
+      const tb = rMk('tbody');
+      for (const r of rs) { const tr = rMk('tr', r.escanos ? 'res-con' : null); const th = rMk('td'); const sw = rMk('i', 'enc-sw'); sw.style.background = ENC.rColor(r.partido); th.append(sw, ENC.rAlias(r.partido));
+        tr.append(th, rMk('td', 'num', ENC.fmtN(r.votos)), rMk('td', 'num', ENC.fmtP(100 * r.votos / tot)), rMk('td', 'num', r.escanos ? String(r.escanos) : '–')); tb.appendChild(tr); }
+      t.appendChild(tb); f.appendChild(t);
+    }
+  }
+  f.appendChild(rMk('div', 'enc-muted res-fpie', 'Pulsa para abrir la ficha completa'));
+  return f;
+};
+
 dash.draw('res-mapa', (el) => {
-  el.replaceChildren();
+  el.replaceChildren(); el.style.position = 'relative';
+  const ftip = rMk('div', 'res-mtip'); ftip.hidden = true;
+  const ponTip = (ev, f) => { if (ev.pointerType && ev.pointerType !== 'mouse') return; if (ftip._cod !== f.id) { ftip.replaceChildren(); const c = ENC.rFicha(f.id); if (!c) return; ftip.appendChild(c); ftip._cod = f.id; } ftip.hidden = false;
+    const r = el.getBoundingClientRect(); let x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14; const w = ftip.offsetWidth, h = ftip.offsetHeight;
+    if (x + w > el.clientWidth - 4) x = ev.clientX - r.left - w - 14; if (x < 4) x = 4; if (y + h > el.clientHeight - 4) y = Math.max(4, el.clientHeight - h - 4);
+    ftip.style.left = x + 'px'; ftip.style.top = y + 'px'; };
+  const quitaTip = () => { ftip.hidden = true; };
   const geo = ENC.rRows('provincias_geo'); if (!geo.length || !window.d3) { el.textContent = '—'; return; }
   const W = Math.max(300, el.clientWidth || 640), H = Math.round(W * 0.78);
   const feats = geo.map(g => ({ type: 'Feature', id: g.cod, properties: g, geometry: JSON.parse(g.geometria) }));
@@ -2543,10 +2584,12 @@ dash.draw('res-mapa', (el) => {
     const path = d3.geoPath(pr);
     svg.append('g').selectAll('path').data(fs).join('path').attr('d', path).attr('fill', fill)
       .attr('class', f => 'res-prov' + (f.id === ENC.rProv ? ' res-prov-on' : '') + (disp ? (disp.has(f.id) ? ' res-prov-disp' : ' res-prov-fade') : '')).attr('data-cod', f => f.id).attr('tabindex', 0).attr('role', 'button').attr('aria-label', f => f.properties.provincia)
-      .on('click', (ev, f) => ENC.rAbrir(f.id))
+      .on('pointerenter', ponTip).on('pointermove', ponTip).on('pointerleave', quitaTip)
+      .on('click', (ev, f) => { quitaTip(); ENC.rAbrir(f.id); })
       .on('keydown', (ev, f) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ENC.rAbrir(f.id); } })
-      .append('title').text(f => { const g = ENC.rGanador(f.id); return f.properties.provincia + (shade ? ': ' + ENC.fmtP(shade.pct[f.id]) + ' ' + ENC.rAlias(ENC.rVer) : g ? ': gana ' + ENC.rAlias(g.partido) + ' (' + g.txt + ')' : ': sin datos todavía') + (disp && disp.has(f.id) ? ' · escaño en disputa' : ''); });
+      .attr('aria-label', f => { const g = ENC.rGanador(f.id); return f.properties.provincia + (shade ? ': ' + ENC.fmtP(shade.pct[f.id]) + ' ' + ENC.rAlias(ENC.rVer) : g ? ': gana ' + ENC.rAlias(g.partido) + ' (' + g.txt + ')' : ': sin datos todavía') + (disp && disp.has(f.id) ? ' · escaño en disputa' : ''); });
   }
+  el.appendChild(ftip);
   if (shade) { const lg = rMk('p', 'enc-muted res-maplg', 'Más intenso = más voto a ' + ENC.rAlias(ENC.rVer) + ' (máximo ' + ENC.fmtP(shade.max) + ').'); el.appendChild(lg); }
   else if (ENC.rCam === 'senado' && ENC.rRows('res_sen_prov').length) el.appendChild(rMk('p', 'enc-muted res-maplg', 'Color: candidatura con más senadores elegidos en la provincia (rayado = empate). Naranja: ERC-EH Bildu. Rojo: Senado de Progreso (PSOE, PSC y aliados). Datos: ElectoralLab.'));
   else if (!rc.length && !ENC.rRows('res_prov_esc').length) el.appendChild(rMk('p', 'enc-muted res-maplg', 'Sin datos todavía: el mapa se coloreará con el escrutinio.'));
