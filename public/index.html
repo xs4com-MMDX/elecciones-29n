@@ -160,6 +160,13 @@ a{color:#1f6fb8}
 .res-seats { display:flex; height:30px; border-radius:6px; overflow:hidden; }
 .res-seat { display:flex; align-items:center; justify-content:center; color:#fff; font-size:var(--cds-font-size-caption); font-weight:var(--cds-font-weight-medium); text-shadow:0 0 2px rgba(0,0,0,.5); }
 .res-mayoria { position:absolute; left:50.14%; top:-5px; bottom:-5px; border-left:2px dashed var(--color-fg); }
+.res-mayoria.res-may2 { border-left:2px dotted var(--color-fg-muted, #777); }
+.res-maylb { position:absolute; top:-18px; left:-12px; font-size:11px; font-style:normal; color:var(--color-fg-muted, #666); }
+.res-barcard .res-seatwrap { margin-top:18px; }
+.res-maybox { margin-top:14px; padding-top:10px; border-top:1px solid var(--color-border, #eee); font-size:var(--cds-font-size-caption); }
+.res-maylist { list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.res-mayn { display:inline-block; min-width:34px; font-size:var(--cds-font-size-body); }
+.res-mayt { font-weight:600; } .res-mayq { font-weight:600; }
 .res-legend { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:10px; font-size:var(--cds-font-size-caption); }
 .res-grupos { display:flex; gap:2px; margin-top:6px; }
 .res-grupo { border-top:2px solid var(--color-fg-muted, #888); padding-top:3px; font-size:var(--cds-font-size-caption); text-align:center; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -596,14 +603,15 @@ window.dash=(function(){
   <nav class="side-menu" data-draw="side-menu" aria-label="Índice de la página"></nav>
   <div class="side-toggle" data-draw="side-toggle"></div>
   <nav class="enc-tabs" role="tablist" aria-label="Secciones">
-    <button type="button" class="enc-tabbtn enc-tabbtn-on" role="tab" aria-selected="true" aria-controls="tab-resultados">Resultados</button>
+    <button type="button" class="enc-tabbtn enc-tabbtn-on" role="tab" aria-selected="true" aria-controls="tab-resultados">Resultados Congreso</button>
+    <button type="button" class="enc-tabbtn" role="tab" aria-selected="false" aria-controls="tab-senado">Resultados Senado</button>
     <button type="button" class="enc-tabbtn" role="tab" aria-selected="false" aria-controls="tab-encuestas">Encuestas</button>
     <button type="button" class="enc-tabbtn" role="tab" aria-selected="false" aria-controls="tab-programas">Programas electorales</button>
     <button type="button" class="enc-tabbtn" role="tab" aria-selected="false" aria-controls="tab-derechos">Derechos humanos</button>
     <button type="button" class="enc-tabbtn" role="tab" aria-selected="false" aria-controls="tab-partidos">Partidos y coaliciones</button>
     <button type="button" class="enc-tabbtn" role="tab" aria-selected="false" aria-controls="tab-reparto">Cómo se reparten los escaños</button>
-    <button type="button" class="enc-tabbtn" role="tab" aria-selected="false" aria-controls="tab-senado">Senado</button>
   </nav>
+  <div class="res-modal" data-draw="res-modal" data-source="provincias_geo res_congreso res_senado res_participacion escanos_provincia res_prov_esc res_sen_prov" hidden></div>
   <div class="enc-tab" id="tab-encuestas" hidden>
   <header id="cabecera">
     <h2 class="enc-h1">Encuestas de las elecciones generales del 29N</h2>
@@ -943,8 +951,8 @@ window.dash=(function(){
   </div>
   <div class="enc-tab" id="tab-resultados">
     <header>
-      <h2 class="enc-h1">Resultados del 29N</h2>
-      <p class="enc-lead">El resultado real de las elecciones del 29 de noviembre: Congreso y Senado, todos los votos por provincia en un mapa interactivo y qué encuestadora se acercó más.</p>
+      <h1>Resultados del Congreso · 29N</h1>
+      <p class="enc-lead">El resultado real de las elecciones del 29 de noviembre al Congreso: todos los votos por provincia en un mapa interactivo, las mayorías que se alcanzan y qué encuestadora se acercó más. El Senado tiene su propia pestaña, «Resultados Senado».</p>
     </header>
     <div data-draw="res-estado" data-source="res_estado res_congreso res_nacional"></div>
     <section class="enc-tiles" data-draw="res-kpis" data-source="res_nacional res_participacion res_senado res_sen_nac"></section>
@@ -953,14 +961,13 @@ window.dash=(function(){
       <div class="enc-card" ><div class="enc-chart enc-hemi" data-draw="res-hemi" data-source="res_nacional res_estado partidos res_2023"></div></div>
     </section>
     <section class="enc-section" id="res-mapa-sec">
-      <div><h2>Mapa por provincias</h2><p class="enc-muted">Pasa el ratón por una provincia para ver al momento los votos, porcentajes y escaños de todos sus partidos. Al tocarla o hacer clic se abre la ficha completa con todos los partidos de más a menos votados, sus porcentajes y escaños, cuántos votos decidieron el último escaño y cómo queda su Senado. A la derecha, los escaños que se decidieron por pocos votos.</p></div>
+      <div><h2>Mapa del Congreso por provincias</h2><p class="enc-muted">Pasa el ratón por una provincia para ver al momento los votos, porcentajes y escaños de todos sus partidos. Al tocarla o hacer clic se abre la ficha completa con todos los partidos de más a menos votados, sus porcentajes y escaños, cuántos votos decidieron el último escaño y sus senadores. A la derecha, los escaños que se decidieron por pocos votos.</p></div>
       <div class="res-ctrl" data-draw="res-controles" data-source="res_nacional"></div>
       <div class="res-mapgrid">
         <div class="enc-card res-mapcard" data-draw="res-mapa" data-source="provincias_geo res_congreso res_senado res_prov_esc res_ajustados res_sen_prov"></div>
         <div class="enc-card res-detcard" data-draw="res-disputa" data-source="res_congreso res_participacion escanos_provincia res_ajustados"></div>
       </div>
     </section>
-    <div class="res-modal" data-draw="res-modal" data-source="provincias_geo res_congreso res_senado res_participacion escanos_provincia res_prov_esc res_sen_prov" hidden></div>
     <section class="enc-section">
       <div><h2>Congreso: reparto de los 350 escaños</h2><p class="enc-muted">Ordenado de izquierda a derecha: PP y Vox, PSOE y Frente Amplio, y el resto, con la suma de cada grupo debajo. La marca señala la mayoría absoluta (176). Las dos últimas columnas comparan con las generales del 23J de 2023 (escaños y puntos de porcentaje). Frente Amplio se compara con Sumar 2023, que también incluía a Podemos y Compromís.</p></div>
       <div class="enc-card res-barcard" data-draw="res-barra" data-source="res_nacional"></div>
@@ -1047,11 +1054,16 @@ window.dash=(function(){
   </div>
   <div class="enc-tab" id="tab-senado" hidden>
     <header>
-      <h2 class="enc-h1">Senado: cómo se vota y quién se presenta</h2>
+      <h1>Resultados del Senado · 29N</h1>
+      <p class="enc-lead">Senadores elegidos, mapa por provincias con los votos de cada candidato, mayorías en la Cámara y, más abajo, cómo se vota y quién se presentaba.</p>
     </header>
     <section class="enc-section" id="sen-res-sec">
       <div><h2>Resultados al Senado</h2><p class="enc-muted">Senadores elegidos en las urnas según el escrutinio provisional, y cambio frente a 2023.</p></div>
       <div class="enc-card res-pucard0" data-draw="sen-res" data-source="res_sen_nac res_sen_estado"></div>
+    </section>
+    <section class="enc-section" id="sen-mapa-sec">
+      <div><h2>Mapa del Senado por provincias</h2><p class="enc-muted">Color: candidatura con más senadores elegidos en cada provincia (rayado = empate). Pasa el ratón por una provincia para ver sus senadores; al tocarla o hacer clic se abre la ficha completa con los votos de cada candidato.</p></div>
+      <div class="enc-card res-mapcard" data-draw="sen-mapa" data-source="provincias_geo res_senado res_sen_prov res_participacion"></div>
     </section>
     <section class="enc-section" id="sen-prov">
       <div><h2>Cuántos senadores elige cada circunscripción</h2><p class="enc-muted">Senadores elegidos en las urnas el 29N: 4 por provincia peninsular; 3 en Mallorca, Gran Canaria y Tenerife; 2 en Ceuta y Melilla; 1 en cada una de las demás islas. Formentera elige el suyo por primera vez. Además, los parlamentos autonómicos designan otros senadores después de las elecciones.</p></div>
@@ -2475,17 +2487,43 @@ dash.draw('res-kpis', (el) => {
 ENC.rGrupos = [{ n: 'PP + Vox', ps: ['PP', 'UPN-PP', 'Vox'] }, { n: 'PSOE + Frente Amplio', ps: ['PSOE', 'Frente Amplio'] }];
 ENC.rGrupo = (p) => { const a = ENC.rAlias(p); for (let i = 0; i < ENC.rGrupos.length; i++) { const j = ENC.rGrupos[i].ps.findIndex(x => a === x || a.startsWith(x + ' ')); if (j >= 0) return [i, j]; } return [ENC.rGrupos.length, 0]; };
 ENC.rOrdGrupo = (a, b) => { const ga = ENC.rGrupo(a.partido), gb = ENC.rGrupo(b.partido); return ga[0] - gb[0] || ga[1] - gb[1] || b.escanos - a.escanos || (b.votos || 0) - (a.votos || 0); };
+// Mayorías cualificadas: qué se puede hacer con cada una (Constitución Española)
+ENC.MAY = {
+  congreso: { total: 350, filas: [
+    [176, 'Mayoría absoluta (más de la mitad)', 'Investir al presidente en primera votación (art. 99), aprobar una moción de censura (art. 113), aprobar o reformar leyes orgánicas (art. 81) y levantar al momento el veto del Senado a una ley (art. 90).'],
+    [210, 'Tres quintos (3/5)', 'Reformar la Constitución por la vía ordinaria del art. 167, junto con 3/5 del Senado; si el Senado no llega pero da mayoría absoluta, el Congreso necesita 2/3. También elegir los 4 magistrados del Tribunal Constitucional que le tocan (art. 159), los 10 vocales del CGPJ que designa y al Defensor del Pueblo.'],
+    [234, 'Dos tercios (2/3)', 'Reformar la Constitución por la vía agravada del art. 168 (Título preliminar, derechos fundamentales y Corona, o una reforma total): 2/3 en ambas Cámaras, disolución de las Cortes, nueva aprobación por 2/3 de las nuevas Cámaras y referéndum. Con 2/3 del Congreso y mayoría absoluta del Senado también sale una reforma del art. 167.']] },
+  senado: { total: 267, filas: [
+    [134, 'Mayoría absoluta', 'Vetar una ley del Congreso (art. 90), autorizar las medidas del art. 155 sobre una comunidad autónoma y, con el Congreso por 2/3, sacar adelante una reforma constitucional del art. 167.'],
+    [161, 'Tres quintos (3/5)', 'Reforma constitucional ordinaria (art. 167), junto con 3/5 del Congreso; elegir los 4 magistrados del Tribunal Constitucional que le corresponden (art. 159), sus 10 vocales del CGPJ y, con el Congreso, al Defensor del Pueblo.'],
+    [178, 'Dos tercios (2/3)', 'Reforma constitucional agravada (art. 168), que además exige disolver las Cortes, nueva aprobación y referéndum.']] }
+};
+ENC.rMayorias = (el, gs, cam) => {
+  const cfg = ENC.MAY[cam]; const box = rMk('div', 'res-maybox');
+  box.appendChild(rMk('b', null, 'Mayorías ' + (cam === 'senado' ? 'en el Senado (sobre unos 267 senadores: 209 elegidos en las urnas y 58 designados por los parlamentos autonómicos)' : 'en el Congreso (350 diputados)')));
+  const ul = rMk('ul', 'res-maylist');
+  for (const [n, t, d] of cfg.filas) {
+    const li = rMk('li'); li.append(rMk('b', 'res-mayn', String(n)), rMk('span', 'res-mayt', t + ': '), document.createTextNode(d));
+    if (gs) { const qui = []; for (const g of Object.keys(gs).map(Number)) if (ENC.rGrupos[g] && gs[g] >= n) qui.push(ENC.rGrupos[g].n + ' (' + gs[g] + ')');
+      li.appendChild(rMk('span', 'res-mayq ' + (qui.length ? 'res-scsi' : 'enc-muted'), qui.length ? ' Llegan: ' + qui.join(', ') + '.' : ' Ningún bloque llega por sí solo.')); }
+    ul.appendChild(li);
+  }
+  box.appendChild(ul); el.appendChild(box);
+};
 dash.draw('res-barra', (el) => {
   el.replaceChildren();
   const nac = ENC.rRows('res_nacional').filter(r => r.escanos > 0).sort(ENC.rOrdGrupo);
   if (!nac.length) { el.appendChild(rMk('p', 'enc-muted res-vacio', 'El reparto de los 350 escaños aparecerá aquí con el escrutinio.')); return; }
   const bar = rMk('div', 'res-seats');
   for (const r of nac) { const s = rMk('span', 'res-seat', r.escanos >= ((el.clientWidth || 800) < 520 ? 14 : 6) ? String(r.escanos) : ''); s.style.flex = r.escanos + ' 0 0'; s.style.background = ENC.rColor(r.partido); s.title = ENC.rAlias(r.partido) + ': ' + r.escanos + ' escaños'; bar.appendChild(s); }
-  const wrap = rMk('div', 'res-seatwrap'); wrap.appendChild(bar); const m = rMk('i', 'res-mayoria'); m.title = 'Mayoría absoluta: 176'; wrap.appendChild(m); el.appendChild(wrap);
+  const wrap = rMk('div', 'res-seatwrap'); wrap.appendChild(bar);
+  for (const [n, t] of [[176, 'Mayoría absoluta: 176'], [210, 'Tres quintos: 210'], [234, 'Dos tercios: 234']]) { const m = rMk('i', 'res-mayoria' + (n > 176 ? ' res-may2' : '')); m.style.left = (100 * (n - 0.5) / 350) + '%'; m.title = t; const lb = rMk('span', 'res-maylb', String(n)); m.appendChild(lb); wrap.appendChild(m); }
+  el.appendChild(wrap);
   const gw = rMk('div', 'res-grupos'); const gs = {};
   for (const r of nac) { const g = ENC.rGrupo(r.partido)[0]; gs[g] = (gs[g] || 0) + r.escanos; }
   for (const g of Object.keys(gs).map(Number).sort((a, b) => a - b)) { const d = rMk('div', 'res-grupo'); d.style.flex = gs[g] + ' 0 0'; d.append(rMk('b', null, String(gs[g])), rMk('span', null, ' ' + (ENC.rGrupos[g] ? ENC.rGrupos[g].n : 'Resto'))); d.title = (ENC.rGrupos[g] ? ENC.rGrupos[g].n : 'Resto') + ': ' + gs[g] + ' escaños' + (gs[g] >= 176 ? ' (mayoría absoluta)' : ' (faltan ' + (176 - gs[g]) + ' para la mayoría)'); gw.appendChild(d); }
   el.appendChild(gw);
+  ENC.rMayorias(el, gs, 'congreso');
   const lg = rMk('div', 'res-legend');
   for (const r of nac) { const it = rMk('span', 'res-lgi'); const sw = rMk('i', 'enc-sw'); sw.style.background = ENC.rColor(r.partido); it.append(sw, ENC.rAlias(r.partido) + ' ' + r.escanos); lg.appendChild(it); }
   el.appendChild(lg);
@@ -2533,13 +2571,7 @@ dash.draw('res-tabla', (tb) => {
 // ---------- Mapa ----------
 dash.draw('res-controles', (el) => {
   el.replaceChildren();
-  const g1 = rMk('div', 'enc-chips');
-  for (const [v, t] of [['congreso', 'Congreso'], ['senado', 'Senado']]) {
-    const b = rMk('button', 'enc-chip' + (ENC.rCam === v ? ' enc-chip-on' : ''), t); b.type = 'button'; b.setAttribute('aria-pressed', ENC.rCam === v);
-    b.onclick = () => { ENC.rCam = v; if (v === 'senado') ENC.rVer = 'ganador'; ['res-controles', 'res-mapa'].forEach(x => dash.draw(x)); }; g1.appendChild(b);
-  }
-  el.appendChild(g1);
-  if (ENC.rCam === 'congreso') {
+  {
     const lab = rMk('label', 'res-sel'); lab.append('Colorear por ');
     const sel = rMk('select', 'enc-select');
     const ps = ENC.rRows('res_nacional').filter(r => r.pct >= 1).map(r => r.partido);
@@ -2570,7 +2602,8 @@ ENC.rGanador = (cod) => {
 ENC.rFicha = (cod) => {
   const g = ENC.rRows('provincias_geo').find(x => x.cod === cod); if (!g) return null;
   const f = rMk('div', 'res-ficha'); const esc = ENC.rRows('escanos_provincia').find(q => q.cod === cod);
-  f.appendChild(rMk('b', 'res-fh', g.provincia + (esc ? ' · ' + esc.escanos + (esc.escanos === 1 ? ' diputado' : ' diputados') : '')));
+  const nsen = ENC.rRows('res_sen_prov').filter(r => r.cod === cod).reduce((a, r) => a + r.senadores, 0);
+  f.appendChild(rMk('b', 'res-fh', g.provincia + (ENC.rCam === 'senado' ? (nsen ? ' · ' + nsen + (nsen === 1 ? ' senador' : ' senadores') : '') : (esc ? ' · ' + esc.escanos + (esc.escanos === 1 ? ' diputado' : ' diputados') : ''))));
   const part = ENC.rRows('res_participacion').find(r => r.cod === cod);
   if (part && part.votantes) f.appendChild(rMk('div', 'enc-muted', 'Participación ' + ENC.fmtP(part.participacion, 2) + ' · ' + ENC.fmtN(part.votantes) + ' votantes'));
   if (ENC.rCam === 'senado') {
@@ -2593,10 +2626,10 @@ ENC.rFicha = (cod) => {
   return f;
 };
 
-dash.draw('res-mapa', (el) => {
-  el.replaceChildren(); el.style.position = 'relative';
+ENC.rDibujaMapa = (el, cam) => {
+  ENC.rCam = cam; el.replaceChildren(); el.style.position = 'relative';
   const ftip = rMk('div', 'res-mtip'); ftip.hidden = true;
-  const ponTip = (ev, f) => { if (ev.pointerType && ev.pointerType !== 'mouse') return; if (ftip._cod !== f.id) { ftip.replaceChildren(); const c = ENC.rFicha(f.id); if (!c) return; ftip.appendChild(c); ftip._cod = f.id; } ftip.hidden = false;
+  const ponTip = (ev, f) => { if (ev.pointerType && ev.pointerType !== 'mouse') return; ENC.rCam = cam; if (ftip._cod !== f.id) { ftip.replaceChildren(); const c = ENC.rFicha(f.id); if (!c) return; ftip.appendChild(c); ftip._cod = f.id; } ftip.hidden = false;
     const r = el.getBoundingClientRect(); let x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14; const w = ftip.offsetWidth, h = ftip.offsetHeight;
     if (x + w > el.clientWidth - 4) x = ev.clientX - r.left - w - 14; if (x < 4) x = 4; if (y + h > el.clientHeight - 4) y = Math.max(4, el.clientHeight - h - 4);
     ftip.style.left = x + 'px'; ftip.style.top = y + 'px'; };
@@ -2617,7 +2650,7 @@ dash.draw('res-mapa', (el) => {
     const mx = Math.max(1, ...Object.values(pct)); const col = d3.color(ENC.rColor(ENC.rVer));
     shade = (id) => d3.interpolateRgb('#f1efe8', col)(Math.min(1, pct[id] / mx)); shade.pct = pct; shade.max = mx;
   }
-  const disp = ENC.rDisp && rc.length ? new Set(feats.map(f => ENC.rDisputa(f.id)).filter(d => d && d.falta < ENC.rUmbral).map(d => d.cod)) : (ENC.rDisp ? new Set(ENC.rRows('res_ajustados').filter(d => d.falta < ENC.rUmbral).map(d => d.cod)) : null);
+  const disp = cam !== 'congreso' ? null : ENC.rDisp && rc.length ? new Set(feats.map(f => ENC.rDisputa(f.id)).filter(d => d && d.falta < ENC.rUmbral).map(d => d.cod)) : (ENC.rDisp ? new Set(ENC.rRows('res_ajustados').filter(d => d.falta < ENC.rUmbral).map(d => d.cod)) : null);
   const defs = svg.append('defs'); const pats = {};
   const fill = (f) => { if (shade) return shade(f.id); const g = ENC.rGanador(f.id); if (!g) return 'var(--res-empty)';
     if (g.empate) { const k = 'rp' + (g.color + g.color2).replace(/[^0-9a-z]/gi, ''); if (!pats[k]) { pats[k] = 1; const p = defs.append('pattern').attr('id', k).attr('width', 8).attr('height', 8).attr('patternUnits', 'userSpaceOnUse').attr('patternTransform', 'rotate(45)'); p.append('rect').attr('width', 8).attr('height', 8).attr('fill', g.color); p.append('rect').attr('width', 4).attr('height', 8).attr('fill', g.color2); } return 'url(#' + k + ')'; }
@@ -2627,8 +2660,8 @@ dash.draw('res-mapa', (el) => {
     svg.append('g').selectAll('path').data(fs).join('path').attr('d', path).attr('fill', fill)
       .attr('class', f => 'res-prov' + (f.id === ENC.rProv ? ' res-prov-on' : '') + (disp ? (disp.has(f.id) ? ' res-prov-disp' : ' res-prov-fade') : '')).attr('data-cod', f => f.id).attr('tabindex', 0).attr('role', 'button').attr('aria-label', f => f.properties.provincia)
       .on('pointerenter', ponTip).on('pointermove', ponTip).on('pointerleave', quitaTip)
-      .on('click', (ev, f) => { quitaTip(); ENC.rAbrir(f.id); })
-      .on('keydown', (ev, f) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ENC.rAbrir(f.id); } })
+      .on('click', (ev, f) => { quitaTip(); ENC.rCam = cam; ENC.rAbrir(f.id); })
+      .on('keydown', (ev, f) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ENC.rCam = cam; ENC.rAbrir(f.id); } })
       .attr('aria-label', f => { const g = ENC.rGanador(f.id); return f.properties.provincia + (shade ? ': ' + ENC.fmtP(shade.pct[f.id]) + ' ' + ENC.rAlias(ENC.rVer) : g ? ': gana ' + ENC.rAlias(g.partido) + ' (' + g.txt + ')' : ': sin datos todavía') + (disp && disp.has(f.id) ? ' · escaño en disputa' : ''); });
   }
   el.appendChild(ftip);
@@ -2636,7 +2669,9 @@ dash.draw('res-mapa', (el) => {
   else if (ENC.rCam === 'senado' && ENC.rRows('res_sen_prov').length) el.appendChild(rMk('p', 'enc-muted res-maplg', 'Color: candidatura con más senadores elegidos en la provincia (rayado = empate). Naranja: ERC-EH Bildu. Rojo: Senado de Progreso (PSOE, PSC y aliados). Datos: ElectoralLab.'));
   else if (!rc.length && !ENC.rRows('res_prov_esc').length) el.appendChild(rMk('p', 'enc-muted res-maplg', 'Sin datos todavía: el mapa se coloreará con el escrutinio.'));
   else if (!rc.length) el.appendChild(rMk('p', 'enc-muted res-maplg', 'Color: partido con más escaños en la provincia (aún sin votos por provincia). Toca una provincia para ver su reparto y el cambio frente a 2023.'));
-});
+};
+dash.draw('res-mapa', (el) => ENC.rDibujaMapa(el, 'congreso'));
+dash.draw('sen-mapa', (el) => ENC.rDibujaMapa(el, 'senado'));
 
 // Escaño en disputa: con los votos de la provincia, quién se llevó el último escaño y cuántos votos le faltaron al siguiente
 ENC.rDisputa = (cod) => {
@@ -2683,8 +2718,8 @@ dash.draw('res-disputa', (el) => {
   el.appendChild(ul);
 });
 
-ENC.rCerrar = () => { const last = ENC.rProv; ENC.rProv = null; dash.draw('res-modal'); dash.draw('res-mapa'); const an = ENC.rAncla && ENC.rAncla.isConnected ? ENC.rAncla : null; ENC.rAncla = null; const p = an || document.querySelector('.res-prov[data-cod="' + last + '"]'); if (p) try { p.focus({ preventScroll: !!an }); } catch (e) {} };
-ENC.rAbrir = (cod, ancla) => { ENC.rAncla = ancla || null; ENC.rProv = cod; dash.draw('res-mapa'); dash.draw('res-modal'); };
+ENC.rCerrar = () => { const last = ENC.rProv; ENC.rProv = null; dash.draw('res-modal'); dash.draw('res-mapa'); dash.draw('sen-mapa'); const an = ENC.rAncla && ENC.rAncla.isConnected ? ENC.rAncla : null; ENC.rAncla = null; const p = an || document.querySelector('.enc-tab:not([hidden]) .res-prov[data-cod="' + last + '"]'); if (p) try { p.focus({ preventScroll: !!an }); } catch (e) {} };
+ENC.rAbrir = (cod, ancla) => { ENC.rAncla = ancla || null; ENC.rProv = cod; dash.draw('res-mapa'); dash.draw('sen-mapa'); dash.draw('res-modal'); };
 if (!ENC._escBound) { ENC._escBound = true; document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && ENC.rProv) ENC.rCerrar(); }); }
 
 dash.draw('res-modal', (el) => {
@@ -3056,6 +3091,8 @@ dash.draw('sen-res', (el) => {
   }
   t.appendChild(tb); w.appendChild(t); el.appendChild(w);
   const pp = (rows.find(r => r.partido.startsWith('PP')) || {}).senadores || 0;
+  ENC.rMayorias(el, null, 'senado');
+  el.appendChild(rMk('p', 'enc-muted', 'Las mayorías del Senado se cuentan sobre la Cámara completa. Aquí solo hay datos de los 209 senadores elegidos en las urnas: los 58 designados por los parlamentos autonómicos se reparten según la composición de cada parlamento y no están incluidos.'));
   el.appendChild(rMk('p', 'rpe-sum', pp >= 105 ? 'El PP tendría por sí solo mayoría absoluta entre los 209 senadores electos (105), y con los designados por los parlamentos autonómicos el control de la Cámara.' : 'El PP no llega por sí solo a la mitad de los 209 senadores electos (105).'));
   el.appendChild(rMk('p', 'enc-muted', 'Con poco escrutado, el reparto puede cambiar: el Senado se cuenta más tarde que el Congreso. Senado de Progreso agrupa las listas conjuntas del PSOE con Frente Amplio y aliados; se compara con el PSOE de 2023. ERC y EH Bildu van juntos y se comparan con la suma de ambos en 2023. Además de los 209 electos, los parlamentos autonómicos designan 58 senadores.'));
 });
