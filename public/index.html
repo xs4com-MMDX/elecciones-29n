@@ -164,6 +164,7 @@ a{color:#1f6fb8}
 .res-grupos { display:flex; gap:2px; margin-top:6px; }
 .res-grupo { border-top:2px solid var(--color-fg-muted, #888); padding-top:3px; font-size:var(--cds-font-size-caption); text-align:center; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 @media (max-width:520px) { .res-grupo { white-space:normal; line-height:1.2; } }
+.res-sinesc th, .res-sinesc td { color:var(--color-fg-muted); } .res-tnota { white-space:normal; font-size:var(--cds-font-size-caption); }
 .res-lgi { display:inline-flex; align-items:center; gap:5px; }
 #tabla-res { min-width:420px; }
 .res-ctrl { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-bottom:var(--cds-gap-sm); }
@@ -2386,7 +2387,17 @@ dash.calc('res_nacional', {
   description: 'Votos, porcentaje sobre voto válido y escaños de cada partido, sumando las 52 circunscripciones.',
   inputs: ['res_congreso', 'res_participacion', 'res_nac_prov'],
   fn: (rc, rp, np) => {
-    if (np && np.length && np.reduce((a, r) => a + (r.escanos || 0), 0) === 350) return np.map(r => ({ ...r })).sort((a, b) => b.escanos - a.escanos);
+    if (np && np.length && np.reduce((a, r) => a + (r.escanos || 0), 0) === 350) {
+      const out = np.map(r => ({ ...r }));
+      if (rc && rc.length) {
+        const ya = new Set(out.map(r => ENC.rAlias(r.partido))); ya.add('UPN-PP');
+        const by = {}; for (const r of rc) { const k = ENC.rAlias(r.partido); if (ya.has(k)) continue; by[k] = by[k] || { partido: k, votos: 0, escanos: 0, provincias: 0, sin_escano: true }; by[k].votos += r.votos || 0; by[k].provincias++; }
+        const blancos = (rp || []).filter(r => r.cod !== '00').reduce((a, r) => a + (r.blancos || 0), 0);
+        const validos = rc.reduce((a, r) => a + (r.votos || 0), 0) + blancos;
+        for (const r of Object.values(by)) out.push({ ...r, pct: validos ? 100 * r.votos / validos : null });
+      }
+      return out.sort((a, b) => b.escanos - a.escanos || b.votos - a.votos);
+    }
     if (!rc || !rc.length) return [];
     const by = {};
     for (const r of rc) { const k = r.partido; by[k] = by[k] || { partido: k, votos: 0, escanos: 0 }; by[k].votos += r.votos || 0; by[k].escanos += r.escanos || 0; }
@@ -2479,13 +2490,15 @@ dash.draw('res-tabla', (tb) => {
   tb.replaceChildren();
   const nac = ENC.rRows('res_nacional');
   if (!nac.length) { const tr = rMk('tr'); const td = rMk('td', 'enc-muted', 'Pendiente del escrutinio.'); td.colSpan = 6; tr.appendChild(td); tb.appendChild(tr); return; }
-  for (const r of nac.filter(x => x.pct >= 0.3 || x.escanos > 0).sort(ENC.rOrdGrupo)) {
+  for (const r of nac.slice().sort(ENC.rOrdGrupo)) {
     const tr = rMk('tr'); const th = rMk('th'); th.scope = 'row'; const sw = rMk('i', 'enc-sw'); sw.style.background = ENC.rColor(r.partido); th.append(sw, ENC.rAlias(r.partido)); if (r.candidatura && !['FA', r.partido.toUpperCase(), ENC.rAlias(r.partido).toUpperCase()].includes(r.candidatura.toUpperCase())) th.append(rMk('span', 'enc-muted res-cand', ' ' + r.candidatura));
     const a = ENC.r23(r.partido), df = ENC.rDif(r); const t23 = rMk('td', 'num', a && a.escanos_2023 != null ? a.escanos_2023 + (a.pct_2023 != null ? ' · ' + ENC.fmtP(a.pct_2023, 2) : '') : (a ? 'en Sumar' : '—')); t23.title = df.title;
     const tdf = rMk('td', 'num ' + df.cls, df.txt); tdf.title = df.title;
+    if (r.sin_escano) { th.title = 'Se presentó en ' + r.provincias + (r.provincias === 1 ? ' provincia' : ' provincias'); tr.className = 'res-sinesc'; }
     tr.append(th, rMk('td', 'num', ENC.fmtN(r.votos)), rMk('td', 'num', ENC.fmtP(r.pct, 2)), rMk('td', 'num', String(r.escanos)), t23, tdf);
     tb.appendChild(tr);
   }
+  if (nac.some(r => r.sin_escano)) { const tr = rMk('tr'); const td = rMk('td', 'enc-muted res-tnota', 'Partidos con escaño: totales nacionales de ElectoralLab. Partidos sin escaño: suma de sus votos en las 52 provincias (Público), con el % sobre el voto válido de esas provincias; pasa el ratón por el nombre para ver en cuántas provincias se presentó.'); td.colSpan = 6; tr.appendChild(td); tb.appendChild(tr); }
 });
 
 // ---------- Mapa ----------
