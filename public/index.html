@@ -927,6 +927,15 @@ window.dash=(function(){
       <div><h2>Hemiciclo según el escrutinio</h2><p class="enc-muted">Los 350 escaños como quedan con los datos oficiales de cada momento, igual que el hemiciclo de Encuestas.</p></div>
       <div class="enc-card" ><div class="enc-chart enc-hemi" data-draw="res-hemi" data-source="res_nacional res_estado partidos res_2023"></div></div>
     </section>
+    <section class="enc-section" id="res-mapa-sec">
+      <div><h2>Mapa por provincias</h2><p class="enc-muted">Toca una provincia y se abre una ficha con todos los partidos de más a menos votados, sus porcentajes y escaños, cuántos votos decidieron el último escaño y cómo queda su Senado. A la derecha, los escaños que se decidieron por pocos votos.</p></div>
+      <div class="res-ctrl" data-draw="res-controles" data-source="res_nacional"></div>
+      <div class="res-mapgrid">
+        <div class="enc-card res-mapcard" data-draw="res-mapa" data-source="provincias_geo res_congreso res_senado res_prov_esc res_ajustados"></div>
+        <div class="enc-card res-detcard" data-draw="res-disputa" data-source="res_congreso res_participacion escanos_provincia res_ajustados"></div>
+      </div>
+    </section>
+    <div class="res-modal" data-draw="res-modal" data-source="provincias_geo res_congreso res_senado res_participacion escanos_provincia res_prov_esc" hidden></div>
     <section class="enc-section">
       <div><h2>Congreso: reparto de los 350 escaños</h2><p class="enc-muted">La marca señala la mayoría absoluta (176). Las dos últimas columnas comparan con las generales del 23J de 2023 (escaños y puntos de porcentaje). Frente Amplio se compara con Sumar 2023, que también incluía a Podemos y Compromís.</p></div>
       <div class="enc-card res-barcard" data-draw="res-barra" data-source="res_nacional"></div>
@@ -939,15 +948,6 @@ window.dash=(function(){
       <div><h2>Escaños por provincia y cambio frente a 2023</h2><p class="enc-muted">Cómo va el reparto de diputados en cada provincia según el escrutinio, empezando por Euskadi y Navarra, y cuántos gana o pierde cada partido respecto a las generales de 2023.</p></div>
       <div data-draw="res-prov-esc" data-source="res_prov_esc partidos"></div>
     </section>
-    <section class="enc-section" id="res-mapa-sec">
-      <div><h2>Mapa por provincias</h2><p class="enc-muted">Toca una provincia y se abre una ficha con todos los partidos de más a menos votados, sus porcentajes y escaños, cuántos votos decidieron el último escaño y cómo queda su Senado. A la derecha, los escaños que se decidieron por pocos votos.</p></div>
-      <div class="res-ctrl" data-draw="res-controles" data-source="res_nacional"></div>
-      <div class="res-mapgrid">
-        <div class="enc-card res-mapcard" data-draw="res-mapa" data-source="provincias_geo res_congreso res_senado res_prov_esc res_ajustados"></div>
-        <div class="enc-card res-detcard" data-draw="res-disputa" data-source="res_congreso res_participacion escanos_provincia res_ajustados"></div>
-      </div>
-    </section>
-    <div class="res-modal" data-draw="res-modal" data-source="provincias_geo res_congreso res_senado res_participacion escanos_provincia res_prov_esc" hidden></div>
     <section class="enc-section" id="res-evol-sec">
       <div><h2>Evolución del escrutinio cada 15 minutos</h2><p class="enc-muted">Cómo han ido cambiando los escaños de cada partido a medida que avanzaba el recuento.</p></div>
       <div class="enc-card" data-draw="res-evol" data-source="res_evolucion partidos"></div>
